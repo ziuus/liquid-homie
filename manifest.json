@@ -9,5 +9,11 @@
   "permissions": ["storage"],
   "icons": {
     "128": "assets/icon_placeholder.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "liquidhomie@ziuus.dev",
+      "strict_min_version": "109.0"
+    }
   }
 }

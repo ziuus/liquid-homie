@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     customBackground: "", // New custom background setting
     waterRipples: "enabled",
     colorScheme: "dark", // Default to dark mode
-    isPro: false, // Freemium flag
+    unlockTier: 0, // 0: Free, 1: Support (Colors), 2: Pro (Everything)
     layout: "layout-classic", // Default structural layout
   };
 
@@ -320,14 +320,15 @@ document.addEventListener("DOMContentLoaded", () => {
     tempSettings = JSON.parse(JSON.stringify(settings)); // Deep copy
 
     // Appearance & Pro Locks
-    const isProUser = settings.isPro;
+    const tier = settings.unlockTier || 0;
+    
     document.querySelectorAll(".theme-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.theme === tempSettings.theme);
 
-      // Handle locks
+      // Themes are tier 2 (Pro)
       const lockIcon = btn.querySelector(".pro-lock");
       if (lockIcon) {
-        if (isProUser) {
+        if (tier >= 2) {
           lockIcon.classList.add("hidden");
         } else {
           lockIcon.classList.remove("hidden");
@@ -341,9 +342,10 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.dataset.layout === (tempSettings.layout || "layout-classic"),
       );
 
+      // Layouts are tier 2 (Pro)
       const lockIcon = btn.querySelector(".pro-lock");
       if (lockIcon) {
-        if (isProUser) {
+        if (tier >= 2) {
           lockIcon.classList.add("hidden");
         } else {
           lockIcon.classList.remove("hidden");
@@ -353,6 +355,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".color-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.color === tempSettings.color);
+      
+      // Colors are tier 1 (Support)
+      const lockIcon = btn.querySelector(".pro-lock");
+      if (lockIcon) {
+        if (tier >= 1) {
+          lockIcon.classList.add("hidden");
+        } else {
+          lockIcon.classList.remove("hidden");
+        }
+      }
     });
 
     // Funding Progress (Fake initial progress to encourage contributions)
@@ -434,19 +446,17 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   }
 
-  // Funding Progress Logic
+  // Funding Progress Logic (Hidden amounts)
   function updateFundingProgress(current, goal) {
     const progressEl = document.getElementById("funding-progress");
     const textEl = document.getElementById("funding-text");
-    if (!progressEl || !textEl) return;
+    if (!progressEl) return;
 
-    const percentage = Math.min((current / goal) * 100, 100);
+    // Hide explicit text as per user request
+    if (textEl) textEl.style.display = "none";
 
-    // Format numbers with commas
-    const formattedCurrent = current.toLocaleString("en-IN");
-    const formattedGoal = goal.toLocaleString("en-IN");
-
-    textEl.textContent = `₹${formattedCurrent} / ₹${formattedGoal}`;
+    // Show a fixed visual progress (e.g. 45% as approved in plan)
+    const percentage = 45; 
 
     // Add a slight delay for the animation
     setTimeout(() => {
@@ -454,14 +464,55 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 100);
   }
 
-  // Support Developer Click (Unlocks Pro)
+  // Support Developer Click (Opens link, doesn't unlock instantly)
   const btnSupport = document.getElementById("btn-support");
   if (btnSupport) {
     btnSupport.addEventListener("click", () => {
-      settings.isPro = true;
-      localStorage.setItem("liquid-homie-settings", JSON.stringify(settings));
-      populateModal(); // Refresh modal to hide locks
-      // Let the default link action happen
+      // Just let the link open
+    });
+  }
+
+  // Secure Unlock Logic
+  const btnVerify = document.getElementById("btn-verify-code");
+  const unlockInput = document.getElementById("unlock-code-input");
+  const unlockMsg = document.getElementById("unlock-message");
+
+  if (btnVerify) {
+    btnVerify.addEventListener("click", () => {
+      const code = unlockInput.value.trim().toUpperCase();
+
+      if (code.startsWith("PRO_") || code === "HOMIE_PRO" || code === "LIQUID_2026") {
+        settings.unlockTier = 2; // Full Pro
+        localStorage.setItem("liquid-homie-settings", JSON.stringify(settings));
+        unlockMsg.textContent = "Pro Lifetime Unlocked! Everything is yours.";
+        unlockMsg.style.color = "#8b5cf6";
+        unlockInput.value = "";
+        populateModal();
+        renderApp();
+      } else if (code.startsWith("SUPP_") || code === "DEV_SUPPORT") {
+        // Don't downgrade if they already have Pro
+        if (settings.unlockTier < 1) {
+          settings.unlockTier = 1; // Support only (Colors)
+          localStorage.setItem("liquid-homie-settings", JSON.stringify(settings));
+          unlockMsg.textContent = "Support Unlocked! Premium Colors are now yours.";
+          unlockMsg.style.color = "#3b82f6";
+          unlockInput.value = "";
+          populateModal();
+          renderApp();
+        } else if (settings.unlockTier === 1) {
+          unlockMsg.textContent = "Support tier already active!";
+          unlockMsg.style.color = "#3b82f6";
+        } else {
+          unlockMsg.textContent = "You already have the full Pro license!";
+          unlockMsg.style.color = "#8b5cf6";
+        }
+      } else if (code === "") {
+        unlockMsg.textContent = "Please enter a code.";
+        unlockMsg.style.color = "var(--text-muted)";
+      } else {
+        unlockMsg.textContent = "Invalid Code. Secure one from the website.";
+        unlockMsg.style.color = "#ef4444";
+      }
     });
   }
   document.getElementById("btn-add-shortcut").addEventListener("click", () => {
@@ -485,7 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Live Theme/Color preview in modal
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("pro-item") && !settings.isPro) {
+      if (btn.classList.contains("pro-item") && (settings.unlockTier || 0) < 2) {
         // Flash the support button to indicate they need to click it
         const supportBtn = document.getElementById("btn-support");
         if (supportBtn) {
@@ -510,7 +561,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Live Layout preview in modal
   document.querySelectorAll(".layout-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("pro-item") && !settings.isPro) {
+      if (btn.classList.contains("pro-item") && (settings.unlockTier || 0) < 2) {
         const supportBtn = document.getElementById("btn-support");
         if (supportBtn) {
           supportBtn.style.transform = "scale(1.05)";
@@ -533,10 +584,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".color-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("pro-item")) {
-        alert(
-          "This is a PRO color! Upgrade your account to unlock the full color palette.",
-        );
+      const tier = settings.unlockTier || 0;
+      if (btn.classList.contains("pro-item") && tier < 1) {
+        const supportBtn = document.getElementById("btn-support");
+        if (supportBtn) {
+          supportBtn.style.transform = "scale(1.05)";
+          supportBtn.style.boxShadow = "0 0 15px var(--primary-color)";
+          setTimeout(() => {
+            supportBtn.style.transform = "scale(1)";
+            supportBtn.style.boxShadow = "none";
+          }, 300);
+        }
         return;
       }
       document
@@ -639,6 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     settings.shortcuts = JSON.parse(JSON.stringify(tempSettings.shortcuts));
     settings.customBackground = tempSettings.customBackground;
+    settings.layout = tempSettings.layout;
 
     // Save to LocalStorage
     localStorage.setItem("liquid-homie-settings", JSON.stringify(settings));

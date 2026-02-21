@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liquid Homie</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  </head>
+  <body>
+    <!-- SVG Filters for Liquid Water Effects -->
+    <svg
+      style="visibility: hidden; position: absolute"
+      width="0"
+      height="0"
+      xmlns="http://www.w3.org/2000/svg"
+      version="1.1"
+    >
+      <defs>
+        <filter id="liquid-filter">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -10"
+            result="liquid"
+          />
+          <feComposite in="SourceGraphic" in2="liquid" operator="atop" />
+        </filter>
+        <filter
+          id="water-distortion"
+          x="-20%"
+          y="-20%"
+          width="140%"
+          height="140%"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.015 0.02"
+            numOctaves="3"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="35"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="displacement"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Interactive Water Ripple Canvas -->
+    <canvas
+      id="water-ripples"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 0;
+      "
+    ></canvas>
+
+    <div class="liquid-bg" id="main-bg">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+      <div class="blob blob3"></div>
+      <div class="blob blob4"></div>
+    </div>
+
+    <div class="container">
+      <!-- Left Column -->
+      <div class="col left-col">
+        <div class="glass-panel clock-widget">
+          <div class="time" id="time">00:00</div>
+          <div class="date" id="date">1 Jan</div>
+        </div>
+        <button class="glass-btn secondary full-width" id="open-settings">
+          <i class="ph ph-sliders"></i> Click here to edit
+        </button>
+        <button class="glass-btn secondary full-width">
+          <i class="ph ph-warning-circle"></i> Read Warnings
+        </button>
+      </div>
+
+      <!-- Center Column -->
+      <div class="col center-col">
+        <!-- Stats Row -->
+        <div class="glass-panel stats-panel">
+          <div class="stat-bars">
+            <div class="stat-bar-container">
+              <span class="stat-label">Productivity 20%</span>
+              <div class="progress-track">
+                <div class="progress-fill prod-fill" style="width: 20%"></div>
+              </div>
+            </div>
+            <div class="stat-bar-container">
+              <span class="stat-label">Life 50%</span>
+              <div class="progress-track">
+                <div class="progress-fill life-fill" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Mini Profile -->
+          <div class="profile-pill glass-panel glass-hover">
+            <div class="avatar">
+              <img
+                src="https://api.dicebear.com/7.x/notionists/svg?seed=Boss"
+                alt="homieboss"
+              />
+            </div>
+            <span class="username">homieboss</span>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+          <div class="glass-panel search-box">
+            <i class="ph ph-magnifying-glass text-muted"></i>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="get it done..."
+              autocomplete="off"
+            />
+            <button class="glass-btn primary" id="search-btn">Search</button>
+          </div>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="shortcuts-area">
+          <div class="glass-panel typing-box">
+            <span id="typing-text">Search web</span
+            ><span class="cursor">|</span>
+          </div>
+          <div class="shortcuts-grid">
+            <a href="https://github.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-github-logo"></i> GitHub</a
+            >
+            <a href="https://youtube.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-youtube-logo"></i> YouTube</a
+            >
+            <a href="https://reddit.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-reddit-logo"></i> Reddit</a
+            >
+            <a href="https://x.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-twitter-logo"></i> X</a
+            >
+            <a href="https://amazon.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-amazon-logo"></i> Amazon</a
+            >
+            <a href="https://chatgpt.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-robot"></i> ChatGPT</a
+            >
+            <a href="https://discord.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-discord-logo"></i> Discord</a
+            >
+            <a href="https://figma.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-figma-logo"></i> Figma</a
+            >
+            <a href="https://open.spotify.com" class="glass-btn shortcut-btn"
+              ><i class="ph ph-spotify-logo"></i> Spotify</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="col right-col">
+        <div class="glass-panel weather-widget">
+          <div class="weather-header">
+            <span class="weather-location" id="w-loc">Local</span>
+            <div class="decor-dots"><span></span><span></span></div>
+          </div>
+          <div class="weather-main">
+            <i class="ph ph-cloud-sun weather-icon" id="w-icon"></i>
+            <div class="temp-box">
+              <span id="w-temp" class="temp">29</span>
+              <span class="degree">°C</span>
+            </div>
+          </div>
+          <div class="weather-desc" id="w-desc">Sunny</div>
+        </div>
+
+        <button class="glass-btn profile-btn right-align">
+          <img
+            src="https://api.dicebear.com/7.x/notionists/svg?seed=Homie2"
+            alt="avatar"
+          />
+        </button>
+      </div>
+    </div>
+
+    <div class="cat-illustration">
+      <img src="assets/cat.svg" alt="Peeking Cat" />
+    </div>
+
+    <!-- Settings Modal -->
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+      <div class="glass-panel modal-content settings-modal-content">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="glass-btn close-btn" id="close-settings">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+
+        <!-- Custom Tabs Navigation -->
+        <div class="settings-tabs">
+          <button class="settings-tab-btn active" data-tab="tab-appearance">
+            Appearance
+          </button>
+          <button class="settings-tab-btn" data-tab="tab-general">
+            General
+          </button>
+          <button class="settings-tab-btn" data-tab="tab-profile">
+            Profile
+          </button>
+          <button class="settings-tab-btn" data-tab="tab-widgets">
+            Widgets
+          </button>
+          <button class="settings-tab-btn" data-tab="tab-shortcuts">
+            Shortcuts
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <!-- Appearance Tab -->
+          <div class="settings-tab-content active" id="tab-appearance">
+            <div class="settings-group">
+              <h3>UI Style</h3>
+              <div class="theme-options">
+                <button
+                  class="glass-btn theme-btn active"
+                  data-theme="theme-liquid"
+                >
+                  Liquid Glass
+                </button>
+                <button
+                  class="glass-btn theme-btn"
+                  data-theme="theme-glassmorphism"
+                >
+                  Glassmorphism
+                </button>
+                <button
+                  class="glass-btn theme-btn pro-item"
+                  data-theme="theme-material"
+                >
+                  Material You
+                </button>
+                <button
+                  class="glass-btn theme-btn pro-item"
+                  data-theme="theme-neumorphism"
+                >
+                  Neumorphism
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Accent Color</h3>
+              <div class="color-options">
+                <button
+                  class="color-btn active"
+                  data-color="#8b5cf6"
+                  style="background-color: #8b5cf6"
+                ></button>
+                <button
+                  class="color-btn"
+                  data-color="#3b82f6"
+                  style="background-color: #3b82f6"
+                ></button>
+                <button
+                  class="color-btn"
+                  data-color="#10b981"
+                  style="background-color: #10b981"
+                ></button>
+                <button
+                  class="color-btn"
+                  data-color="#ec4899"
+                  style="background-color: #ec4899"
+                ></button>
+                <button
+                  class="color-btn pro-item"
+                  data-color="#f97316"
+                  style="background-color: #f97316"
+                ></button>
+                <button
+                  class="color-btn pro-item"
+                  data-color="#eab308"
+                  style="background-color: #eab308"
+                ></button>
+              </div>
+            </div>
+
+            <div class="settings-group" style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);">
+              <h3>Background Image</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Override the default blobs with your own image.</p>
+              <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <input
+                  type="text"
+                  id="setting-bg-url"
+                  class="settings-input"
+                  placeholder="Paste Image URL..."
+                  style="flex: 1"
+                />
+                <button class="glass-btn secondary" id="btn-bg-clear" title="Clear Custom Background" style="padding: 8px 16px;">
+                  <i class="ph ph-x"></i>
+                </button>
+              </div>
+              <div style="position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 12px; border: 1px dashed rgba(255,255,255,0.2);">
+                <span id="bg-upload-text" style="color: var(--text-muted); font-size: 0.9rem;"><i class="ph ph-upload"></i> Or Upload from Disk</span>
+                <input type="file" id="setting-bg-file" accept="image/*" style="position: absolute; top: 0; right: 0; min-width: 100%; min-height: 100%; font-size: 100px; text-align: right; filter: alpha(opacity=0); opacity: 0; outline: none; background: white; cursor: inherit; display: block;">
+              </div>
+            </div>
+          </div>
+
+          <!-- General Tab -->
+          <div class="settings-tab-content" id="tab-general">
+            <div class="settings-group">
+              <h3>Search Engine</h3>
+              <select id="setting-search-engine" class="settings-input">
+                <option value="google">Google</option>
+                <option value="duckduckgo">DuckDuckGo</option>
+                <option value="bing">Bing</option>
+              </select>
+            </div>
+            <div class="settings-group">
+              <h3>Clock Format</h3>
+              <select id="setting-clock-format" class="settings-input">
+                <option value="24">24-hour</option>
+                <option value="12">12-hour</option>
+              </select>
+            </div>
+            <div class="settings-group">
+              <h3>Color Scheme</h3>
+              <select id="setting-color-scheme" class="settings-input">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div class="settings-group">
+              <h3>Water Ripples</h3>
+              <select id="setting-water-ripples" class="settings-input">
+                <option value="enabled">Enabled</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Profile Tab -->
+          <div class="settings-tab-content" id="tab-profile">
+            <div class="settings-group">
+              <label>Username</label>
+              <input
+                type="text"
+                id="setting-username"
+                class="settings-input"
+                placeholder="e.g. homieboss"
+              />
+            </div>
+            <div class="settings-group">
+              <label>Avatar URL (Right Column)</label>
+              <input
+                type="text"
+                id="setting-avatar-main"
+                class="settings-input"
+                placeholder="https://api.dicebear.com/7.x/notionists/svg?seed=Homie2"
+              />
+            </div>
+            <div class="settings-group">
+              <label>Mini Profile URL (Center Column)</label>
+              <input
+                type="text"
+                id="setting-avatar-mini"
+                class="settings-input"
+                placeholder="https://api.dicebear.com/7.x/notionists/svg?seed=Boss"
+              />
+            </div>
+          </div>
+
+          <!-- Widgets Tab -->
+          <div class="settings-tab-content" id="tab-widgets">
+            <div class="settings-group">
+              <label>Stat 1 Label & Percentage</label>
+              <div style="display: flex; gap: 8px">
+                <input
+                  type="text"
+                  id="setting-stat1-label"
+                  class="settings-input"
+                  placeholder="Productivity"
+                  style="flex: 2"
+                />
+                <input
+                  type="number"
+                  id="setting-stat1-value"
+                  class="settings-input"
+                  placeholder="20"
+                  min="0"
+                  max="100"
+                  style="flex: 1"
+                />
+              </div>
+            </div>
+            <div class="settings-group">
+              <label>Stat 2 Label & Percentage</label>
+              <div style="display: flex; gap: 8px">
+                <input
+                  type="text"
+                  id="setting-stat2-label"
+                  class="settings-input"
+                  placeholder="Life"
+                  style="flex: 2"
+                />
+                <input
+                  type="number"
+                  id="setting-stat2-value"
+                  class="settings-input"
+                  placeholder="50"
+                  min="0"
+                  max="100"
+                  style="flex: 1"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Shortcuts Tab -->
+          <div class="settings-tab-content" id="tab-shortcuts">
+            <div class="settings-group">
+              <label>Manage Shortcuts</label>
+              <div id="shortcuts-manager-list" class="shortcuts-manager-list">
+                <!-- Generated by JS -->
+              </div>
+              <button
+                class="glass-btn secondary full-width"
+                id="btn-add-shortcut"
+                style="margin-top: 12px"
+              >
+                + Add New Shortcut
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 24px">
+          <a
+            href="https://www.buymeacoffee.com/"
+            target="_blank"
+            class="glass-btn secondary"
+            style="flex: 1; text-align: center; color: #1fb141"
+          >
+            <i class="ph ph-coffee"></i> Support Developer
+          </a>
+          <button class="glass-btn primary" id="save-settings" style="flex: 2">
+            Save & Apply
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="water.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

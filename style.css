@@ -1,0 +1,1014 @@
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  --text-primary: #ffffff;
+  --primary-text-color: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.7);
+  --primary-color: #8b5cf6;
+  --primary-color-hover: #7c3aed;
+  --secondary-bg: rgba(255, 255, 255, 0.05);
+  --glass-blur: blur(20px);
+}
+
+body.light-mode {
+  --glass-bg: rgba(255, 255, 255, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+  --text-primary: #1f2937;
+  --text-muted: #4b5563;
+  --secondary-bg: rgba(255, 255, 255, 0.2);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Outfit", "Inter", sans-serif;
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Liquid Animated Background */
+.liquid-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #0f172a; /* Deep blue base */
+  z-index: -2;
+  overflow: hidden;
+  transition: background 0.5s ease;
+}
+
+body.light-mode .liquid-bg {
+  background: #f8fafc; /* Very light slate */
+}
+
+.blob {
+  position: absolute;
+  filter: blur(80px);
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: float 20s infinite alternate;
+}
+
+.blob1 {
+  width: 60vw;
+  height: 60vw;
+  background: #3b82f6;
+  top: -20vh;
+  left: -20vw;
+}
+
+.blob2 {
+  width: 50vw;
+  height: 50vw;
+  background: #8b5cf6;
+  bottom: -20vh;
+  right: -10vw;
+  animation-delay: -5s;
+}
+
+.blob3 {
+  width: 40vw;
+  height: 40vw;
+  background: #ec4899;
+  top: 40vh;
+  left: 20vw;
+  animation-delay: -10s;
+}
+
+.blob4 {
+  width: 30vw;
+  height: 30vw;
+  background: #06b6d4;
+  top: 10vh;
+  right: 20vw;
+  animation-delay: -15s;
+}
+
+body.light-mode .blob1 { background: #bfdbfe; } /* blue-200 */
+body.light-mode .blob2 { background: #ddd6fe; } /* violet-200 */
+body.light-mode .blob3 { background: #fbcfe8; } /* pink-200 */
+body.light-mode .blob4 { background: #cffafe; } /* cyan-100 */
+
+@keyframes float {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(5vw, 10vh) scale(1.1);
+  }
+  100% {
+    transform: translate(-5vw, -5vh) scale(0.9);
+  }
+}
+
+/* Animation Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: var(--glass-shadow);
+  }
+  50% {
+    box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.4);
+  }
+  100% {
+    box-shadow: var(--glass-shadow);
+  }
+}
+
+/* Base Glass Effect */
+.glass-panel,
+.search-box {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 24px;
+  animation: fadeInUp 0.8s ease-out backwards;
+  transition:
+    transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    box-shadow 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.glass-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 12px 24px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--glass-shadow);
+  animation: fadeInUp 0.8s ease-out backwards;
+  text-decoration: none;
+}
+
+/* Staggered entry animations */
+.left-col .glass-panel,
+.left-col .glass-btn {
+  animation-delay: 0.1s;
+}
+.center-col .glass-panel,
+.center-col .glass-btn,
+.search-container .search-box {
+  animation-delay: 0.3s;
+}
+.right-col .glass-panel,
+.right-col .glass-btn {
+  animation-delay: 0.5s;
+}
+
+.glass-panel:hover {
+  box-shadow:
+    0 12px 40px 0 rgba(0, 0, 0, 0.3),
+    0 0 20px 0 rgba(255, 255, 255, 0.05); /* Safe glow effect */
+}
+
+/* Container Layout */
+.container {
+  display: flex;
+  gap: 32px;
+  width: 90%;
+  max-width: 1400px;
+  height: 80vh;
+  position: relative;
+  z-index: 10;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.left-col {
+  flex: 1;
+  justify-content: flex-start;
+}
+.center-col {
+  flex: 2;
+  align-items: stretch;
+  justify-content: center;
+}
+.right-col {
+  flex: 1;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+/* Clock Widget */
+.clock-widget {
+  padding: 40px;
+  text-align: center;
+  border-radius: 40px;
+  margin-bottom: 20px;
+}
+
+.time {
+  font-size: 6rem;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.date {
+  font-size: 1.2rem;
+  font-weight: 300;
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.glass-btn {
+  padding: 16px 24px;
+  border-radius: 100px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-decoration: none;
+}
+
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.full-width {
+  width: 100%;
+}
+
+.primary {
+  background: var(--primary-color);
+  color: var(--primary-text-color);
+  border: none;
+}
+.primary:hover {
+  background: var(--primary-color-hover);
+}
+
+/* Center Column Stats */
+.stats-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 32px;
+  border-radius: 32px;
+}
+
+.stat-bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stat-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-label {
+  width: 120px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+.prod-fill {
+  background: #10b981;
+}
+.life-fill {
+  background: #8b5cf6;
+}
+
+.profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 24px 8px 8px;
+  border-radius: 100px;
+  margin-left: 24px;
+}
+
+.avatar img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Search Box */
+.search-container {
+  margin: 16px 0;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 8px 24px;
+  border-radius: 100px;
+}
+
+.search-box i {
+  font-size: 1.5rem;
+}
+
+.search-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  padding: 0 16px;
+  font-family: inherit;
+}
+
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Shortcuts Area */
+.shortcuts-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.typing-box {
+  padding: 12px 32px;
+  border-radius: 100px;
+  font-size: 1.1rem;
+}
+
+.cursor {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.shortcuts-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.shortcut-btn {
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-size: 0.95rem;
+}
+
+.shortcut-btn i {
+  font-size: 1.2rem;
+}
+
+/* Right Column */
+.weather-widget {
+  padding: 32px;
+  border-radius: 40px;
+  width: 100%;
+  max-width: 300px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.weather-location {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.decor-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.decor-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.weather-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.weather-icon {
+  font-size: 4rem;
+  color: #fbbf24;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.4));
+}
+
+.temp-box {
+  display: flex;
+  align-items: flex-start;
+}
+
+.temp {
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.degree {
+  font-size: 1.5rem;
+  margin-top: 8px;
+}
+
+.weather-desc {
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+.profile-btn {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.profile-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cat Illustration */
+.cat-illustration {
+  position: absolute;
+  bottom: -20px;
+  right: 15%;
+  width: 200px;
+  z-index: 5;
+  transition: transform 0.5s ease;
+}
+
+.cat-illustration:hover {
+  transform: translateY(-20px);
+}
+
+.cat-illustration img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+}
+
+/* --- Theme Settings Modal --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  width: 90%;
+  max-width: 500px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  transform: translateY(20px);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.active .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-group h3,
+.settings-group label {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Custom Tabs Navigation */
+.settings-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 16px;
+}
+.settings-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+.settings-tabs::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.settings-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: 100px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.settings-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.settings-tab-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.settings-tab-content {
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeInUp 0.3s ease forwards;
+}
+
+.settings-tab-content.active {
+  display: flex;
+}
+
+.settings-input {
+  width: 100%;
+  background: var(--secondary-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: 0.2s;
+}
+
+.settings-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--primary-color);
+}
+
+body.light-mode .settings-input:focus {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.settings-input option {
+  background: #1f2937;
+  color: var(--text-primary);
+}
+
+.shortcuts-manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.shortcuts-manager-list::-webkit-scrollbar {
+  width: 6px;
+}
+.shortcuts-manager-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.shortcut-edit-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.shortcut-edit-item input {
+  flex: 1;
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: var(--text-primary);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn:hover {
+  background: rgba(255, 100, 100, 0.5);
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pro-item {
+  position: relative;
+}
+
+.pro-item::after {
+  content: "PRO";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--primary-color, #8b5cf6);
+  color: var(--primary-text-color);
+  font-size: 0.6rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  pointer-events: none; /* Let clicks pass through to the button */
+}
+
+.theme-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--primary-text-color);
+}
+
+.color-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.color-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.color-btn:hover {
+  transform: scale(1.1);
+}
+
+.color-btn.active {
+  border-color: var(--text-primary);
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* --- Global Theme Overrides --- */
+
+/* 1. Liquid Glass (Default - already defined natively in styles above) */
+body.theme-liquid .liquid-bg {
+  /* Apply the liquid ripple displacement filter to the whole background */
+  filter: url("#water-distortion") blur(20px);
+  -webkit-filter: url("#water-distortion") blur(20px);
+}
+body.theme-liquid .glass-panel,
+body.theme-liquid .glass-btn,
+body.theme-liquid .search-box {
+  /* More intense glass blur to accentuate the water effect */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  /* Clean, sharper glass look matching reference */
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 32px;
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 0 10px rgba(255, 255, 255, 0.05),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.3),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+/* Enhancing hover for water drops */
+body.theme-liquid .glass-panel:hover,
+body.theme-liquid .glass-btn:hover,
+body.theme-liquid .search-box:focus {
+  box-shadow:
+    inset 0 0 15px rgba(255, 255, 255, 0.1),
+    inset 1px 1px 3px rgba(255, 255, 255, 0.4),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.15),
+    0 12px 40px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* 2. Glassmorphism Theme (Cleaner, no bold blob background, lighter) */
+body.theme-glassmorphism .liquid-bg {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+}
+body.light-mode.theme-glassmorphism .liquid-bg {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+body.theme-glassmorphism .blob {
+  display: none; /* Hide blobs for pure glass */
+}
+body.theme-glassmorphism .glass-panel,
+body.theme-glassmorphism .glass-btn,
+body.theme-glassmorphism .search-box {
+  background: rgba(255, 255, 255, 0.05); /* Tighter glass */
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 3. Material You Theme (Solid colors, big pills, rounded shapes, no blurs) */
+body.theme-material {
+  background-color: var(--liquid-bg-color, #f3f4f6);
+  color: var(--text-primary);
+}
+body:not(.light-mode).theme-material {
+  background-color: #1a1c1e;
+}
+body.light-mode.theme-material {
+  background-color: #f3f4f6;
+}
+body.theme-material .liquid-bg {
+  display: none;
+}
+body.theme-material .text-muted,
+body.theme-material .stat-label,
+body.theme-material .weather-location {
+  color: var(--text-muted);
+}
+body.theme-material .glass-panel,
+body.theme-material .glass-btn,
+body.theme-material .search-box {
+  background: var(--mat-bg, #ffffff);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 32px;
+  box-shadow: var(--mat-shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+  color: var(--text-primary);
+}
+body:not(.light-mode).theme-material .glass-panel,
+body:not(.light-mode).theme-material .glass-btn,
+body:not(.light-mode).theme-material .search-box {
+  --mat-bg: #2d2e30;
+}
+body.light-mode.theme-material .glass-panel,
+body.light-mode.theme-material .glass-btn,
+body.light-mode.theme-material .search-box {
+  --mat-bg: #ffffff;
+}
+body.theme-material .search-box input {
+  color: #1f2937;
+}
+body.theme-material .glass-btn.secondary {
+  background: #e5e7eb;
+}
+body.theme-material .glass-btn.primary,
+body.theme-material .theme-btn.active {
+  background: var(--primary-color);
+  color: var(--primary-text-color);
+}
+
+/* Fix Settings Input readability for Material Theme */
+body.theme-material .settings-input {
+  background: var(--mat-input-bg, #f3f4f6);
+  border: 1px solid var(--mat-border, #d1d5db);
+  color: var(--text-primary);
+}
+body:not(.light-mode).theme-material .settings-input {
+  --mat-input-bg: #3c3d3f;
+  --mat-border: #4a4b4d;
+}
+body.light-mode.theme-material .settings-input {
+  --mat-input-bg: #f3f4f6;
+  --mat-border: #d1d5db;
+}
+body.theme-material .settings-tab-btn {
+  color: var(--text-muted);
+}
+body.theme-material .settings-tab-btn:hover {
+  background: var(--secondary-bg);
+  color: var(--text-primary);
+}
+body.theme-material .settings-tab-btn.active {
+  background: var(--glass-border);
+  color: var(--text-primary);
+}
+body.theme-material .settings-group h3,
+body.theme-material .settings-group label,
+body.theme-material .modal-header h2 {
+  color: #1f2937;
+}
+body.theme-material .icon-btn {
+  background: var(--secondary-bg);
+  color: var(--text-primary);
+}
+
+/* 4. Neumorphism Theme (Soft UI) */
+body.theme-neumorphism {
+  background-color: var(--neo-bg, #e0e5ec);
+  color: var(--text-primary);
+}
+body:not(.light-mode).theme-neumorphism {
+  --neo-bg: #1e293b;
+  --neo-shadow-light: rgba(255, 255, 255, 0.05);
+  --neo-shadow-dark: rgba(0, 0, 0, 0.3);
+}
+body.light-mode.theme-neumorphism {
+  --neo-bg: #e0e5ec;
+  --neo-shadow-light: rgba(255, 255, 255, 0.5);
+  --neo-shadow-dark: rgba(163, 177, 198, 0.6);
+}
+body.theme-neumorphism .liquid-bg {
+  display: none;
+}
+body.theme-neumorphism .text-muted,
+body.theme-neumorphism .stat-label,
+body.theme-neumorphism .weather-location {
+  color: var(--text-muted);
+}
+body.theme-neumorphism .glass-panel,
+body.theme-neumorphism .glass-btn,
+body.theme-neumorphism .search-box {
+  background: var(--neo-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 20px;
+  box-shadow:
+    9px 9px 16px var(--neo-shadow-dark),
+    -9px -9px 16px var(--neo-shadow-light);
+  color: var(--text-primary);
+}
+
+body.theme-neumorphism .search-box input {
+  color: #4a5568;
+}
+
+body.theme-neumorphism .glass-btn:hover {
+  box-shadow:
+    inset 6px 6px 10px 0 var(--neo-shadow-dark),
+    inset -6px -6px 10px 0 var(--neo-shadow-light);
+  transform: translateY(0);
+}
+
+body.theme-neumorphism .glass-btn.primary,
+body.theme-neumorphism .theme-btn.active {
+  background: var(--primary-color);
+  color: var(--primary-text-color);
+  box-shadow: 6px 6px 10px rgba(0, 0, 0, 0.2);
+}
+body.theme-neumorphism .progress-track {
+  background: var(--neo-bg);
+  box-shadow:
+    inset 4px 4px 6px var(--neo-shadow-dark),
+    inset -4px -4px 6px var(--neo-shadow-light);
+}
+
+/* Fix Settings Input readability for Neumorphism Theme */
+body.theme-neumorphism .settings-input {
+  background: #e0e5ec;
+  border: none;
+  box-shadow:
+    inset 4px 4px 6px rgba(163, 177, 198, 0.6),
+    inset -4px -4px 6px rgba(255, 255, 255, 0.5);
+  color: #4a5568;
+}
+body.theme-neumorphism .settings-input::placeholder {
+  color: #a0aec0;
+}
+body.theme-neumorphism .settings-tab-btn {
+  color: #718096;
+}
+body.theme-neumorphism .settings-tab-btn:hover {
+  background: #edf2f7;
+  color: #2d3748;
+}
+body.theme-neumorphism .settings-tab-btn.active {
+  background: transparent;
+  box-shadow:
+    inset 4px 4px 6px rgba(163, 177, 198, 0.6),
+    inset -4px -4px 6px rgba(255, 255, 255, 0.5);
+  color: #2d3748;
+}
+body.theme-neumorphism .settings-group h3,
+body.theme-neumorphism .settings-group label,
+body.theme-neumorphism .modal-header h2 {
+  color: #2d3748;
+}
+body.theme-neumorphism .icon-btn {
+  background: #e0e5ec;
+  border: none;
+  box-shadow:
+    4px 4px 8px rgba(163, 177, 198, 0.6),
+    -4px -4px 8px rgba(255, 255, 255, 0.5);
+  color: #4a5568;
+}

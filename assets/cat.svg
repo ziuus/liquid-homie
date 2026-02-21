@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150">
+  <defs>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Body -->
+  <path d="M 20 150 C 20 80, 50 50, 100 50 C 150 50, 180 80, 180 150 Z" fill="#111827" />
+  <!-- Left Ear -->
+  <path d="M 40 70 L 20 10 L 80 55 Z" fill="#111827" />
+  <!-- Right Ear -->
+  <path d="M 160 70 L 180 10 L 120 55 Z" fill="#111827" />
+  <!-- Left Eye Outer -->
+  <ellipse cx="65" cy="90" rx="15" ry="12" fill="#eab308" filter="url(#glow)"/>
+  <!-- Right Eye Outer -->
+  <ellipse cx="135" cy="90" rx="15" ry="12" fill="#eab308" filter="url(#glow)"/>
+  <!-- Left Pupil -->
+  <ellipse cx="65" cy="90" rx="4" ry="10" fill="#000" />
+  <!-- Right Pupil -->
+  <ellipse cx="135" cy="90" rx="4" ry="10" fill="#000" />
+  <!-- Nose -->
+  <path d="M 95 110 L 105 110 L 100 115 Z" fill="#f472b6" opacity="0.8"/>
+  <!-- Whiskers -->
+  <line x1="40" y1="105" x2="10" y2="100" stroke="#4b5563" stroke-width="1.5" />
+  <line x1="40" y1="110" x2="5" y2="110" stroke="#4b5563" stroke-width="1.5" />
+  <line x1="40" y1="115" x2="10" y2="120" stroke="#4b5563" stroke-width="1.5" />
+  
+  <line x1="160" y1="105" x2="190" y2="100" stroke="#4b5563" stroke-width="1.5" />
+  <line x1="160" y1="110" x2="195" y2="110" stroke="#4b5563" stroke-width="1.5" />
+  <line x1="160" y1="115" x2="190" y2="120" stroke="#4b5563" stroke-width="1.5" />
+</svg>

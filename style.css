@@ -97,10 +97,18 @@ body.light-mode .liquid-bg {
   animation-delay: -15s;
 }
 
-body.light-mode .blob1 { background: #bfdbfe; } /* blue-200 */
-body.light-mode .blob2 { background: #ddd6fe; } /* violet-200 */
-body.light-mode .blob3 { background: #fbcfe8; } /* pink-200 */
-body.light-mode .blob4 { background: #cffafe; } /* cyan-100 */
+body.light-mode .blob1 {
+  background: #bfdbfe;
+} /* blue-200 */
+body.light-mode .blob2 {
+  background: #ddd6fe;
+} /* violet-200 */
+body.light-mode .blob3 {
+  background: #fbcfe8;
+} /* pink-200 */
+body.light-mode .blob4 {
+  background: #cffafe;
+} /* cyan-100 */
 
 @keyframes float {
   0% {
@@ -765,6 +773,15 @@ body.light-mode .settings-input:focus {
   border-color: var(--text-primary);
   transform: scale(1.1);
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.pro-lock {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.hidden {
+  display: none !important;
 }
 
 /* --- Global Theme Overrides --- */

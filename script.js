@@ -28,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     customBackground: "", // New custom background setting
     waterRipples: "enabled",
     colorScheme: "dark", // Default to dark mode
+    isPro: false, // Freemium flag
   };
 
   // --- LOAD EXISTING SETTINGS ---
@@ -309,15 +310,28 @@ document.addEventListener("DOMContentLoaded", () => {
   function populateModal() {
     tempSettings = JSON.parse(JSON.stringify(settings)); // Deep copy
 
-    // Appearance
+    // Appearance & Pro Locks
+    const isProUser = settings.isPro;
     document.querySelectorAll(".theme-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.theme === tempSettings.theme);
+
+      // Handle locks
+      const lockIcon = btn.querySelector(".pro-lock");
+      if (lockIcon) {
+        if (isProUser) {
+          lockIcon.classList.add("hidden");
+        } else {
+          lockIcon.classList.remove("hidden");
+        }
+      }
     });
+
     document.querySelectorAll(".color-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.color === tempSettings.color);
     });
 
-    // General
+    // Funding Progress (Fake initial progress to encourage contributions)
+    updateFundingProgress(12550, 50000);
     document.getElementById("setting-search-engine").value =
       tempSettings.searchEngine;
     document.getElementById("setting-clock-format").value =
@@ -394,7 +408,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
   }
-
   document.getElementById("btn-add-shortcut").addEventListener("click", () => {
     tempSettings.shortcuts.push({
       name: "New Link",
@@ -416,10 +429,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // Live Theme/Color preview in modal
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("pro-item")) {
-        alert(
-          "This is a PRO feature! Upgrade your account to unlock Material You and Neumorphism themes.",
-        );
+      if (btn.classList.contains("pro-item") && !settings.isPro) {
+        // Flash the support button to indicate they need to click it
+        const supportBtn = document.getElementById("btn-support");
+        if (supportBtn) {
+          supportBtn.style.transform = "scale(1.05)";
+          supportBtn.style.boxShadow = "0 0 15px var(--primary-color)";
+          setTimeout(() => {
+            supportBtn.style.transform = "scale(1)";
+            supportBtn.style.boxShadow = "none";
+          }, 300);
+        }
         return;
       }
       document

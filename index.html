@@ -256,13 +256,13 @@
                   class="glass-btn theme-btn pro-item"
                   data-theme="theme-material"
                 >
-                  Material You
+                  <i class="ph-fill ph-lock pro-lock hidden"></i> Material You
                 </button>
                 <button
                   class="glass-btn theme-btn pro-item"
                   data-theme="theme-neumorphism"
                 >
-                  Neumorphism
+                  <i class="ph-fill ph-lock pro-lock hidden"></i> Neumorphism
                 </button>
               </div>
             </div>
@@ -303,10 +303,24 @@
               </div>
             </div>
 
-            <div class="settings-group" style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <div
+              class="settings-group"
+              style="
+                padding-top: 12px;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+              "
+            >
               <h3>Background Image</h3>
-              <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Override the default blobs with your own image.</p>
-              <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <p
+                style="
+                  font-size: 0.8rem;
+                  color: var(--text-muted);
+                  margin-bottom: 8px;
+                "
+              >
+                Override the default blobs with your own image.
+              </p>
+              <div style="display: flex; gap: 8px; margin-bottom: 12px">
                 <input
                   type="text"
                   id="setting-bg-url"
@@ -314,13 +328,53 @@
                   placeholder="Paste Image URL..."
                   style="flex: 1"
                 />
-                <button class="glass-btn secondary" id="btn-bg-clear" title="Clear Custom Background" style="padding: 8px 16px;">
+                <button
+                  class="glass-btn secondary"
+                  id="btn-bg-clear"
+                  title="Clear Custom Background"
+                  style="padding: 8px 16px"
+                >
                   <i class="ph ph-x"></i>
                 </button>
               </div>
-              <div style="position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 12px; border: 1px dashed rgba(255,255,255,0.2);">
-                <span id="bg-upload-text" style="color: var(--text-muted); font-size: 0.9rem;"><i class="ph ph-upload"></i> Or Upload from Disk</span>
-                <input type="file" id="setting-bg-file" accept="image/*" style="position: absolute; top: 0; right: 0; min-width: 100%; min-height: 100%; font-size: 100px; text-align: right; filter: alpha(opacity=0); opacity: 0; outline: none; background: white; cursor: inherit; display: block;">
+              <div
+                style="
+                  position: relative;
+                  overflow: hidden;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  background: rgba(0, 0, 0, 0.2);
+                  border-radius: 12px;
+                  padding: 12px;
+                  border: 1px dashed rgba(255, 255, 255, 0.2);
+                "
+              >
+                <span
+                  id="bg-upload-text"
+                  style="color: var(--text-muted); font-size: 0.9rem"
+                  ><i class="ph ph-upload"></i> Or Upload from Disk</span
+                >
+                <input
+                  type="file"
+                  id="setting-bg-file"
+                  accept="image/*"
+                  style="
+                    position: absolute;
+                    top: 0;
+                    right: 0;
+                    min-width: 100%;
+                    min-height: 100%;
+                    font-size: 100px;
+                    text-align: right;
+                    filter: alpha(opacity=0);
+                    opacity: 0;
+                    outline: none;
+                    background: white;
+                    cursor: inherit;
+                    display: block;
+                  "
+                />
               </div>
             </div>
           </div>
@@ -453,17 +507,97 @@
           </div>
         </div>
 
-        <div style="display: flex; gap: 12px; margin-top: 24px">
-          <a
-            href="upi://pay?pa=zius@upi&pn=Zius&cu=INR"
-            class="glass-btn secondary"
-            style="flex: 1; text-align: center; color: var(--primary-color)"
+        <!-- Open Source Goal UI -->
+        <div
+          style="
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: baseline;
+              margin-bottom: 8px;
+            "
           >
-            <i class="ph ph-heart-straight"></i> Support via UPI
-          </a>
-          <button class="glass-btn primary" id="save-settings" style="flex: 2">
-            Save & Apply
-          </button>
+            <h4
+              style="
+                margin: 0;
+                font-size: 0.95rem;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+              "
+            >
+              <i
+                class="ph-fill ph-rocket-launch"
+                style="color: var(--primary-color)"
+              ></i>
+              Open Source Goal
+            </h4>
+            <span
+              style="
+                font-size: 0.8rem;
+                font-weight: bold;
+                color: var(--primary-color);
+              "
+              id="funding-text"
+              >₹0 / ₹50,000</span
+            >
+          </div>
+          <p
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              margin: 0 0 12px 0;
+              line-height: 1.4;
+            "
+          >
+            Help me reach the goal to make this entire project 100% free and
+            open-source! Supporters instantly unlock all Premium Themes.
+          </p>
+          <div
+            style="
+              width: 100%;
+              height: 8px;
+              background: rgba(0, 0, 0, 0.2);
+              border-radius: 4px;
+              overflow: hidden;
+              margin-bottom: 16px;
+            "
+          >
+            <div
+              id="funding-progress"
+              style="
+                height: 100%;
+                background: var(--primary-color);
+                width: 0%;
+                border-radius: 4px;
+                transition: width 1s ease-out;
+              "
+            ></div>
+          </div>
+
+          <div style="display: flex; gap: 12px">
+            <a
+              href="upi://pay?pa=zius@upi&pn=Zius&cu=INR"
+              class="glass-btn secondary"
+              id="btn-support"
+              style="flex: 1; text-align: center; color: var(--primary-color)"
+            >
+              <i class="ph-fill ph-heart"></i> Support via UPI
+            </a>
+            <button
+              class="glass-btn primary"
+              id="save-settings"
+              style="flex: 1"
+            >
+              Save & Apply
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -37,6 +37,11 @@ body {
   align-items: center;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 /* Liquid Animated Background */
 .liquid-bg {
   position: absolute;
@@ -954,10 +959,11 @@ body.light-mode.theme-material .search-box {
   --mat-bg: #ffffff;
 }
 body.theme-material .search-box input {
-  color: #1f2937;
+  color: var(--text-primary);
 }
 body.theme-material .glass-btn.secondary {
-  background: #e5e7eb;
+  background: var(--mat-input-bg, #e5e7eb);
+  color: var(--text-primary);
 }
 body.theme-material .glass-btn.primary,
 body.theme-material .theme-btn.active {
@@ -993,7 +999,7 @@ body.theme-material .settings-tab-btn.active {
 body.theme-material .settings-group h3,
 body.theme-material .settings-group label,
 body.theme-material .modal-header h2 {
-  color: #1f2937;
+  color: var(--text-primary);
 }
 body.theme-material .icon-btn {
   background: var(--secondary-bg);
@@ -1038,7 +1044,7 @@ body.theme-neumorphism .search-box {
 }
 
 body.theme-neumorphism .search-box input {
-  color: #4a5568;
+  color: var(--text-primary);
 }
 
 body.theme-neumorphism .glass-btn:hover {
@@ -1063,40 +1069,40 @@ body.theme-neumorphism .progress-track {
 
 /* Fix Settings Input readability for Neumorphism Theme */
 body.theme-neumorphism .settings-input {
-  background: #e0e5ec;
+  background: var(--neo-bg);
   border: none;
   box-shadow:
-    inset 4px 4px 6px rgba(163, 177, 198, 0.6),
-    inset -4px -4px 6px rgba(255, 255, 255, 0.5);
-  color: #4a5568;
+    inset 4px 4px 6px var(--neo-shadow-dark),
+    inset -4px -4px 6px var(--neo-shadow-light);
+  color: var(--text-primary);
 }
 body.theme-neumorphism .settings-input::placeholder {
-  color: #a0aec0;
+  color: var(--text-muted);
 }
 body.theme-neumorphism .settings-tab-btn {
-  color: #718096;
+  color: var(--text-muted);
 }
 body.theme-neumorphism .settings-tab-btn:hover {
-  background: #edf2f7;
-  color: #2d3748;
+  background: var(--neo-bg);
+  color: var(--text-primary);
 }
 body.theme-neumorphism .settings-tab-btn.active {
   background: transparent;
   box-shadow:
-    inset 4px 4px 6px rgba(163, 177, 198, 0.6),
-    inset -4px -4px 6px rgba(255, 255, 255, 0.5);
-  color: #2d3748;
+    inset 4px 4px 6px var(--neo-shadow-dark),
+    inset -4px -4px 6px var(--neo-shadow-light);
+  color: var(--text-primary);
 }
 body.theme-neumorphism .settings-group h3,
 body.theme-neumorphism .settings-group label,
 body.theme-neumorphism .modal-header h2 {
-  color: #2d3748;
+  color: var(--text-primary);
 }
 body.theme-neumorphism .icon-btn {
-  background: #e0e5ec;
+  background: var(--neo-bg);
   border: none;
   box-shadow:
-    4px 4px 8px rgba(163, 177, 198, 0.6),
-    -4px -4px 8px rgba(255, 255, 255, 0.5);
-  color: #4a5568;
+    4px 4px 8px var(--neo-shadow-dark),
+    -4px -4px 8px var(--neo-shadow-light);
+  color: var(--text-primary);
 }

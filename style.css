@@ -213,6 +213,7 @@ body.light-mode .blob4 {
   height: 80vh;
   position: relative;
   z-index: 10;
+  transition: all 0.5s ease;
 }
 
 .col {
@@ -234,6 +235,76 @@ body.light-mode .blob4 {
   flex: 1;
   align-items: flex-end;
   justify-content: flex-start;
+}
+
+/* --- PREMIUM LAYOUTS --- */
+
+/* 1. Bento Grid (Pro) */
+body.layout-bento .container {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-areas: "left center right";
+  gap: 24px;
+  align-items: center;
+}
+body.layout-bento .left-col {
+  grid-area: left;
+  display: flex;
+}
+body.layout-bento .center-col {
+  grid-area: center;
+}
+body.layout-bento .right-col {
+  grid-area: right;
+  display: flex;
+}
+body.layout-bento .clock-widget {
+  padding: 60px 40px; /* Taller bento box */
+  margin-bottom: 24px;
+}
+body.layout-bento .calendar-panel {
+  padding: 40px;
+}
+body.layout-bento .weather-panel {
+  flex: unset;
+  height: 100%; /* Stretch to fill bento cell */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 2. Minimalist Focus (Pro) */
+body.layout-minimal .container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+body.layout-minimal .left-col,
+body.layout-minimal .right-col,
+body.layout-minimal .shortcuts-grid,
+body.layout-minimal .calendar-panel {
+  display: none !important; /* Hide distractions */
+}
+body.layout-minimal .center-col {
+  flex: unset;
+  width: 100%;
+  max-width: 800px;
+}
+body.layout-minimal .clock-widget {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.layout-minimal .time {
+  font-size: 8rem;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+body.layout-minimal .search-box {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 /* Clock Widget */

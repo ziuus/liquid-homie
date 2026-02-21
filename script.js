@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     waterRipples: "enabled",
     colorScheme: "dark", // Default to dark mode
     isPro: false, // Freemium flag
+    layout: "layout-classic", // Default structural layout
   };
 
   // --- LOAD EXISTING SETTINGS ---
@@ -64,6 +65,14 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       document.body.classList.remove("light-mode");
     }
+
+    // Structural Layout
+    document.body.classList.remove(
+      "layout-classic",
+      "layout-bento",
+      "layout-minimal",
+    );
+    document.body.classList.add(settings.layout || "layout-classic");
 
     // Determine contrasting text color for bright accents
     const lightColors = ["#10b981", "#eab308"]; // Green and Yellow
@@ -326,6 +335,22 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+    document.querySelectorAll(".layout-btn").forEach((btn) => {
+      btn.classList.toggle(
+        "active",
+        btn.dataset.layout === (tempSettings.layout || "layout-classic"),
+      );
+
+      const lockIcon = btn.querySelector(".pro-lock");
+      if (lockIcon) {
+        if (isProUser) {
+          lockIcon.classList.add("hidden");
+        } else {
+          lockIcon.classList.remove("hidden");
+        }
+      }
+    });
+
     document.querySelectorAll(".color-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.color === tempSettings.color);
     });
@@ -408,6 +433,37 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
   }
+
+  // Funding Progress Logic
+  function updateFundingProgress(current, goal) {
+    const progressEl = document.getElementById("funding-progress");
+    const textEl = document.getElementById("funding-text");
+    if (!progressEl || !textEl) return;
+
+    const percentage = Math.min((current / goal) * 100, 100);
+
+    // Format numbers with commas
+    const formattedCurrent = current.toLocaleString("en-IN");
+    const formattedGoal = goal.toLocaleString("en-IN");
+
+    textEl.textContent = `₹${formattedCurrent} / ₹${formattedGoal}`;
+
+    // Add a slight delay for the animation
+    setTimeout(() => {
+      progressEl.style.width = `${percentage}%`;
+    }, 100);
+  }
+
+  // Support Developer Click (Unlocks Pro)
+  const btnSupport = document.getElementById("btn-support");
+  if (btnSupport) {
+    btnSupport.addEventListener("click", () => {
+      settings.isPro = true;
+      localStorage.setItem("liquid-homie-settings", JSON.stringify(settings));
+      populateModal(); // Refresh modal to hide locks
+      // Let the default link action happen
+    });
+  }
   document.getElementById("btn-add-shortcut").addEventListener("click", () => {
     tempSettings.shortcuts.push({
       name: "New Link",
@@ -447,7 +503,31 @@ document.addEventListener("DOMContentLoaded", () => {
         .forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       tempSettings.theme = btn.dataset.theme;
-      document.body.className = tempSettings.theme; // Live preview
+      document.body.className = `${tempSettings.theme} ${tempSettings.layout || "layout-classic"}`; // Live preview
+    });
+  });
+
+  // Live Layout preview in modal
+  document.querySelectorAll(".layout-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("pro-item") && !settings.isPro) {
+        const supportBtn = document.getElementById("btn-support");
+        if (supportBtn) {
+          supportBtn.style.transform = "scale(1.05)";
+          supportBtn.style.boxShadow = "0 0 15px var(--primary-color)";
+          setTimeout(() => {
+            supportBtn.style.transform = "scale(1)";
+            supportBtn.style.boxShadow = "none";
+          }, 300);
+        }
+        return;
+      }
+      document
+        .querySelectorAll(".layout-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      tempSettings.layout = btn.dataset.layout;
+      document.body.className = `${tempSettings.theme} ${tempSettings.layout}`; // Live preview
     });
   });
 

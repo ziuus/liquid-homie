@@ -588,14 +588,49 @@ body.layout-minimal .search-box {
   object-fit: cover;
 }
 
-/* Cat Illustration */
-.cat-illustration {
-  position: absolute;
-  bottom: -20px;
-  right: 15%;
-  width: 200px;
-  z-index: 5;
-  transition: transform 0.5s ease;
+.settings-modal-content {
+  width: 90%;
+  max-width: 600px;
+  max-height: 85vh;
+  display: flex !important;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 24px 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-tabs {
+  padding: 12px 32px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-color) transparent;
+}
+
+.settings-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.settings-body::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 10px;
+}
+
+/* Contact Section Fixed at Bottom of Modal */
+.modal-footer {
+  padding: 24px 32px;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .cat-illustration:hover {

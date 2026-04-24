@@ -25,12 +25,14 @@ document.addEventListener("DOMContentLoaded", () => {
     stat2Label: "Life",
     stat2Value: 50,
     shortcuts: defaultShortcuts,
-    customBackground: "", // New custom background setting
+    customBackground: "particles", // New custom background setting (default to 3D particles)
     waterRipples: "enabled",
     colorScheme: "dark", // Default to dark mode
     unlockTier: 0, // 0: Free, 1: Support (Colors), 2: Pro (Everything)
     layout: "layout-classic", // Default structural layout
   };
+
+  let typingTimeout;
 
   // --- LOAD EXISTING SETTINGS ---
   const savedSettings = localStorage.getItem("liquid-homie-settings");
@@ -49,18 +51,30 @@ document.addEventListener("DOMContentLoaded", () => {
     settings.color = localStorage.getItem("liquid-homie-color");
 
   // --- RENDER APP BASED ON SETTINGS ---
-  function renderApp() {
+  function renderApp(config = settings) {
+    // GSAP Entry Animation
+    gsap.from(".glass-panel, .search-box, .shortcut-item", {
+      opacity: 0,
+      y: 20,
+      duration: 1,
+      stagger: 0.05,
+      ease: "power4.out",
+      clearProps: "all"
+    });
+
     // Theme & Color
     document.body.classList.remove(
       "theme-liquid",
       "theme-glassmorphism",
       "theme-material",
       "theme-neumorphism",
+      "theme-cyber",
+      "theme-aurora"
     );
     document.body.classList.add(settings.theme);
 
     // Color Scheme (Light/Dark)
-    if (settings.colorScheme === "light") {
+    if (config.colorScheme === "light") {
       document.body.classList.add("light-mode");
     } else {
       document.body.classList.remove("light-mode");
@@ -71,12 +85,15 @@ document.addEventListener("DOMContentLoaded", () => {
       "layout-classic",
       "layout-bento",
       "layout-minimal",
+      "layout-spatial",
+      "layout-orbital",
+      "layout-cyber"
     );
-    document.body.classList.add(settings.layout || "layout-classic");
+    document.body.classList.add(config.layout || "layout-classic");
 
     // Determine contrasting text color for bright accents
     const lightColors = ["#10b981", "#eab308"]; // Green and Yellow
-    const textColor = lightColors.includes(settings.color)
+    const textColor = lightColors.includes(config.color)
       ? "#1f2937"
       : "#ffffff";
 
@@ -86,21 +103,32 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     document.documentElement.style.setProperty(
       "--primary-color",
-      settings.color,
+      config.color,
     );
 
     // Custom Background Logic
     const bgElement = document.querySelector(".liquid-bg");
     const blobs = document.querySelectorAll(".blob");
-    if (settings.customBackground && settings.customBackground.trim() !== "") {
-      bgElement.style.backgroundImage = `url(${settings.customBackground})`;
+    const canvasContainer = document.getElementById('three-canvas-container');
+
+    if (config.customBackground === "particles") {
+      document.body.classList.add('particles-active');
+      bgElement.style.backgroundImage = "";
+      blobs.forEach((blob) => (blob.style.display = "none"));
+      if (canvasContainer) canvasContainer.style.display = 'block';
+    } else if (config.customBackground && config.customBackground.trim() !== "") {
+      document.body.classList.remove('particles-active');
+      if (canvasContainer) canvasContainer.style.display = 'none';
+      bgElement.style.backgroundImage = `url(${config.customBackground})`;
       bgElement.style.backgroundSize = "cover";
       bgElement.style.backgroundPosition = "center";
       blobs.forEach((blob) => (blob.style.display = "none"));
     } else {
+      document.body.classList.remove('particles-active');
+      if (canvasContainer) canvasContainer.style.display = 'none';
       bgElement.style.backgroundImage = ""; // reset to CSS default
       // Only show blobs if we are in a theme that uses them (Liquid)
-      if (settings.theme === "theme-liquid") {
+      if (config.theme === "theme-liquid") {
         blobs.forEach((blob) => (blob.style.display = "block"));
       } else {
         blobs.forEach((blob) => (blob.style.display = "none"));
@@ -109,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Water Ripple Logic
     const svgDistortion = document.getElementById("water-distortion");
-    if (settings.waterRipples === "disabled") {
+    if (config.waterRipples === "disabled") {
       if (svgDistortion) {
         // Disable the displacement map so no ripples occur visually
         svgDistortion
@@ -127,30 +155,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Profile Details
     const usernameEls = document.querySelectorAll(".username");
-    usernameEls.forEach((el) => (el.textContent = settings.username));
-    document.querySelector(".profile-btn img").src = settings.avatarMain;
-    document.querySelector(".avatar img").src = settings.avatarMini;
+    usernameEls.forEach((el) => (el.textContent = config.username));
+    document.querySelector(".profile-btn img").src = config.avatarMain;
+    document.querySelector(".avatar img").src = config.avatarMini;
 
     // Stats
     const statLabels = document.querySelectorAll(".stat-label");
     if (statLabels.length >= 2) {
-      statLabels[0].textContent = `${settings.stat1Label} ${settings.stat1Value}%`;
-      statLabels[1].textContent = `${settings.stat2Label} ${settings.stat2Value}%`;
+      statLabels[0].textContent = `${config.stat1Label} ${config.stat1Value}%`;
+      statLabels[1].textContent = `${config.stat2Label} ${config.stat2Value}%`;
 
       const statFills = document.querySelectorAll(".progress-fill");
-      statFills[0].style.width = `${settings.stat1Value}%`;
-      statFills[1].style.width = `${settings.stat2Value}%`;
+      statFills[0].style.width = `${config.stat1Value}%`;
+      statFills[1].style.width = `${config.stat2Value}%`;
     }
 
     // Shortcuts Grid
     const shortcutsGrid = document.querySelector(".shortcuts-grid");
     shortcutsGrid.innerHTML = "";
-    settings.shortcuts.forEach((sc) => {
+    config.shortcuts.forEach((sc) => {
       const a = document.createElement("a");
       a.href = sc.url;
-      a.className = "glass-btn shortcut-btn";
-      a.innerHTML = `<i class="ph ph-${sc.icon || "link"}"></i> ${sc.name}`;
+      a.className = "glass-btn shortcut-btn shortcut-item";
+      const icon = document.createElement("i");
+      icon.className = `ph ph-${sc.icon || "link"}`;
+      a.appendChild(icon);
+      a.appendChild(document.createTextNode(` ${sc.name}`));
       shortcutsGrid.appendChild(a);
+
+      // Magnetic Hover Effect
+      a.addEventListener('mousemove', (e) => {
+          const rect = a.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          
+          gsap.to(a, {
+              x: x * 0.3,
+              y: y * 0.3,
+              duration: 0.4,
+              ease: "power2.out"
+          });
+      });
+
+      a.addEventListener('mouseleave', () => {
+          gsap.to(a, {
+              x: 0,
+              y: 0,
+              duration: 0.6,
+              ease: "elastic.out(1, 0.3)"
+          });
+      });
     });
 
     updateClock(); // Refresh format immediately
@@ -162,7 +216,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let hours = now.getHours();
     const minutes = String(now.getMinutes()).padStart(2, "0");
 
-    if (settings.clockFormat === "12") {
+    const actSettings = settingsModal && settingsModal.classList.contains("active") ? tempSettings : settings;
+    if (actSettings.clockFormat === "12") {
       const ampm = hours >= 12 ? " PM" : " AM";
       hours = hours % 12;
       hours = hours ? hours : 12; // 0 should be 12
@@ -188,10 +243,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function performSearch() {
     const query = searchInput.value.trim();
     if (query) {
+      const currentSettings = settingsModal.classList.contains("active") ? tempSettings : settings;
       let url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-      if (settings.searchEngine === "duckduckgo")
+      if (currentSettings.searchEngine === "duckduckgo")
         url = `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
-      if (settings.searchEngine === "bing")
+      if (currentSettings.searchEngine === "bing")
         url = `https://www.bing.com/search?q=${encodeURIComponent(query)}`;
       window.location.href = url;
     }
@@ -208,13 +264,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- WEATHER ---
   async function fetchWeather() {
     try {
-      const locRes = await fetch("http://ip-api.com/json/");
+      const locRes = await fetch("https://ipapi.co/json/");
       const locData = await locRes.json();
 
-      if (locData.status === "success") {
+      if (locData.city) {
         document.getElementById("w-loc").textContent = locData.city;
         const weatherRes = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${locData.lat}&longitude=${locData.lon}&current_weather=true`,
+          `https://api.open-meteo.com/v1/forecast?latitude=${locData.latitude}&longitude=${locData.longitude}&current_weather=true`,
         );
         const weatherData = await weatherRes.json();
 
@@ -250,12 +306,13 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
       } else {
-        document.getElementById("w-loc").textContent = "Unknown";
+        document.getElementById("w-loc").textContent = "Earth";
       }
     } catch (error) {
       console.error("Error fetching weather:", error);
       document.getElementById("w-loc").textContent = "Earth";
       document.getElementById("w-temp").textContent = "--";
+      document.getElementById("w-desc").textContent = "Offline";
     }
   }
   fetchWeather();
@@ -290,9 +347,9 @@ document.addEventListener("DOMContentLoaded", () => {
       phraseIndex = (phraseIndex + 1) % phrases.length;
       typeSpeed = 500;
     }
-    setTimeout(typeEffect, typeSpeed);
+    typingTimeout = setTimeout(typeEffect, typeSpeed);
   }
-  setTimeout(typeEffect, 1000);
+  typingTimeout = setTimeout(typeEffect, 1000);
 
   // --- MODAL & SETTINGS LOGIC ---
   const settingsModal = document.getElementById("settings-modal");
@@ -398,11 +455,19 @@ document.addEventListener("DOMContentLoaded", () => {
     // Custom Background inputs
     document.getElementById("setting-bg-url").value =
       tempSettings.customBackground || "";
-    document.getElementById("bg-upload-text").innerHTML =
-      tempSettings.customBackground &&
-      tempSettings.customBackground.startsWith("data:image")
-        ? '<i class="ph ph-check"></i> Image Uploaded'
-        : '<i class="ph ph-upload"></i> Or Upload from Disk';
+    const bgUploadText = document.getElementById("bg-upload-text");
+    bgUploadText.innerHTML = ""; // Clear existing content
+    
+    const bgIcon = document.createElement("i");
+    if (tempSettings.customBackground && tempSettings.customBackground.startsWith("data:image")) {
+      bgIcon.className = "ph ph-check";
+      bgUploadText.appendChild(bgIcon);
+      bgUploadText.appendChild(document.createTextNode(" Image Uploaded"));
+    } else {
+      bgIcon.className = "ph ph-upload";
+      bgUploadText.appendChild(bgIcon);
+      bgUploadText.appendChild(document.createTextNode(" Or Upload from Disk"));
+    }
 
     renderShortcutsManager();
   }
@@ -416,12 +481,46 @@ document.addEventListener("DOMContentLoaded", () => {
     tempSettings.shortcuts.forEach((sc, index) => {
       const item = document.createElement("div");
       item.className = "shortcut-edit-item";
-      item.innerHTML = `
-        <input type="text" class="settings-input" placeholder="Name" value="${sc.name}" data-idx="${index}" data-field="name" style="flex: 1;">
-        <input type="text" class="settings-input" placeholder="URL" value="${sc.url}" data-idx="${index}" data-field="url" style="flex: 2;">
-        <input type="text" class="settings-input" placeholder="Icon (ph-xxx)" value="${sc.icon}" data-idx="${index}" data-field="icon" style="flex: 1;">
-        <button class="icon-btn del-shortcut-btn" data-idx="${index}" title="Remove"><i class="ph ph-trash"></i></button>
-      `;
+      
+      const inputName = document.createElement("input");
+      inputName.type = "text";
+      inputName.className = "settings-input";
+      inputName.placeholder = "Name";
+      inputName.value = sc.name;
+      inputName.dataset.idx = index;
+      inputName.dataset.field = "name";
+      inputName.style.flex = "1";
+      item.appendChild(inputName);
+
+      const inputUrl = document.createElement("input");
+      inputUrl.type = "text";
+      inputUrl.className = "settings-input";
+      inputUrl.placeholder = "URL";
+      inputUrl.value = sc.url;
+      inputUrl.dataset.idx = index;
+      inputUrl.dataset.field = "url";
+      inputUrl.style.flex = "2";
+      item.appendChild(inputUrl);
+
+      const inputIcon = document.createElement("input");
+      inputIcon.type = "text";
+      inputIcon.className = "settings-input";
+      inputIcon.placeholder = "Icon (ph-xxx)";
+      inputIcon.value = sc.icon;
+      inputIcon.dataset.idx = index;
+      inputIcon.dataset.field = "icon";
+      inputIcon.style.flex = "1";
+      item.appendChild(inputIcon);
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "icon-btn del-shortcut-btn";
+      delBtn.dataset.idx = index;
+      delBtn.title = "Remove";
+      const delIcon = document.createElement("i");
+      delIcon.className = "ph ph-trash";
+      delBtn.appendChild(delIcon);
+      item.appendChild(delBtn);
+
       shortcutsManagerList.appendChild(item);
     });
 
@@ -522,6 +621,11 @@ document.addEventListener("DOMContentLoaded", () => {
       icon: "link",
     });
     renderShortcutsManager();
+    // Auto-scroll to the bottom so the user sees the newly added input row
+    const container = document.getElementById("shortcuts-manager-list");
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   });
 
   // Modal event listeners
@@ -536,84 +640,35 @@ document.addEventListener("DOMContentLoaded", () => {
   // Live Theme/Color preview in modal
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("pro-item") && (settings.unlockTier || 0) < 2) {
-        // Flash the support button to indicate they need to click it
-        const supportBtn = document.getElementById("btn-support");
-        if (supportBtn) {
-          supportBtn.style.transform = "scale(1.05)";
-          supportBtn.style.boxShadow = "0 0 15px var(--primary-color)";
-          setTimeout(() => {
-            supportBtn.style.transform = "scale(1)";
-            supportBtn.style.boxShadow = "none";
-          }, 300);
-        }
-        return;
-      }
       document
         .querySelectorAll(".theme-btn")
         .forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       tempSettings.theme = btn.dataset.theme;
-      document.body.className = `${tempSettings.theme} ${tempSettings.layout || "layout-classic"}`; // Live preview
+      renderApp(tempSettings); // Live preview
     });
   });
 
   // Live Layout preview in modal
   document.querySelectorAll(".layout-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("pro-item") && (settings.unlockTier || 0) < 2) {
-        const supportBtn = document.getElementById("btn-support");
-        if (supportBtn) {
-          supportBtn.style.transform = "scale(1.05)";
-          supportBtn.style.boxShadow = "0 0 15px var(--primary-color)";
-          setTimeout(() => {
-            supportBtn.style.transform = "scale(1)";
-            supportBtn.style.boxShadow = "none";
-          }, 300);
-        }
-        return;
-      }
       document
         .querySelectorAll(".layout-btn")
         .forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       tempSettings.layout = btn.dataset.layout;
-      document.body.className = `${tempSettings.theme} ${tempSettings.layout}`; // Live preview
+      renderApp(tempSettings); // Live preview
     });
   });
 
   document.querySelectorAll(".color-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const tier = settings.unlockTier || 0;
-      if (btn.classList.contains("pro-item") && tier < 1) {
-        const supportBtn = document.getElementById("btn-support");
-        if (supportBtn) {
-          supportBtn.style.transform = "scale(1.05)";
-          supportBtn.style.boxShadow = "0 0 15px var(--primary-color)";
-          setTimeout(() => {
-            supportBtn.style.transform = "scale(1)";
-            supportBtn.style.boxShadow = "none";
-          }, 300);
-        }
-        return;
-      }
       document
         .querySelectorAll(".color-btn")
         .forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       tempSettings.color = btn.dataset.color;
-      const lightColors = ["#10b981", "#eab308"];
-      const textColor = lightColors.includes(tempSettings.color)
-        ? "#1f2937"
-        : "#ffffff";
-      document.documentElement.style.setProperty(
-        "--primary-text-color",
-        textColor,
-      );
-      document.documentElement.style.setProperty(
-        "--primary-color",
-        tempSettings.color,
-      ); // Live preview
+      renderApp(tempSettings); // Live preview
     });
   });
 
@@ -622,6 +677,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const settingBgUploadInput = document.getElementById("setting-bg-file");
   const bgUploadText = document.getElementById("bg-upload-text");
   const btnClearBg = document.getElementById("btn-bg-clear");
+  const btnEnableParticles = document.getElementById("btn-enable-particles");
+
+  if (btnEnableParticles) {
+    btnEnableParticles.addEventListener("click", () => {
+      tempSettings.customBackground = "particles";
+      settingBgUrlInput.value = "";
+      settingBgUploadInput.value = "";
+      bgUploadText.innerHTML = '<i class="ph ph-upload"></i> Or Upload from Disk';
+      renderApp(); // Live preview
+    });
+  }
 
   settingBgUrlInput.addEventListener("input", (e) => {
     tempSettings.customBackground = e.target.value;
@@ -654,7 +720,9 @@ document.addEventListener("DOMContentLoaded", () => {
     tempSettings.customBackground = "";
     settingBgUrlInput.value = "";
     settingBgUploadInput.value = "";
+    document.body.classList.remove('particles-active');
     bgUploadText.innerHTML = '<i class="ph ph-upload"></i> Or Upload from Disk';
+    renderApp(); // Live preview
   });
 
   // Save changes

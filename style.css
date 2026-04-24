@@ -1,40 +1,38 @@
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.08);
-  --glass-border: rgba(255, 255, 255, 0.15);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.05);
   --text-primary: #ffffff;
   --primary-text-color: #ffffff;
-  --text-muted: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.6);
   --primary-color: #8b5cf6;
   --primary-color-hover: #7c3aed;
-  --secondary-bg: rgba(255, 255, 255, 0.05);
-  --glass-blur: blur(20px);
+  --secondary-bg: rgba(255, 255, 255, 0.02);
+  --glass-blur: blur(24px) saturate(180%);
+  --bg-default: #000000; /* Pure black staging as per antigravity protocol */
 }
 
 body.light-mode {
   --glass-bg: rgba(255, 255, 255, 0.4);
-  --glass-border: rgba(255, 255, 255, 0.5);
-  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
-  --text-primary: #1f2937;
-  --text-muted: #4b5563;
-  --secondary-bg: rgba(255, 255, 255, 0.2);
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+  --text-primary: #0f172a;
+  --text-muted: #64748b;
+  --secondary-bg: rgba(255, 255, 255, 0.1);
+  --bg-default: #f1f5f9;
 }
 
 body {
-  font-family: "Outfit", "Inter", sans-serif;
+  font-family: "Space Grotesk", "Outfit", "Inter", sans-serif;
   color: var(--text-primary);
+  background-color: var(--bg-default);
   overflow: hidden;
   height: 100vh;
   width: 100vw;
   display: flex;
   justify-content: center;
   align-items: center;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -49,13 +47,20 @@ a {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: #0f172a; /* Deep blue base */
   z-index: -2;
   overflow: hidden;
   transition: background 0.5s ease;
 }
 
-body.light-mode .liquid-bg {
+body.theme-liquid .liquid-bg {
+  background: #0f172a; /* Default deep blue base */
+}
+
+body.theme-liquid.particles-active .liquid-bg {
+  background: transparent !important; /* Let Three.js show through */
+}
+
+body.theme-liquid.light-mode .liquid-bg {
   background: #f8fafc; /* Very light slate */
 }
 
@@ -682,6 +687,16 @@ body.layout-minimal .search-box {
   transform: translateY(0);
 }
 
+.settings-modal-content {
+  background: rgba(15, 20, 30, 0.95) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+}
+
+body.light-mode .settings-modal-content {
+  background: rgba(230, 235, 245, 0.95) !important;
+}
+
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -711,9 +726,10 @@ body.layout-minimal .search-box {
 /* Custom Tabs Navigation */
 .settings-tabs {
   display: flex;
+  flex-wrap: wrap; /* Ensure tabs wrap cleanly on small screens */
+  justify-content: center;
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 8px;
+  padding-bottom: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   margin-bottom: 16px;
 }
@@ -1140,4 +1156,198 @@ body.theme-neumorphism .icon-btn {
     4px 4px 8px var(--neo-shadow-dark),
     -4px -4px 8px var(--neo-shadow-light);
   color: var(--text-primary);
+}
+
+/* --- ANTIGRAVITY ENHANCEMENTS --- */
+.glass-btn.primary,
+.theme-btn.active {
+  background: var(--primary-color) !important;
+  color: var(--primary-text-color) !important;
+  box-shadow: 0 0 20px 0 rgba(139, 92, 246, 0.3);
+  border: none;
+}
+
+.search-box:focus-within {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 25px 0 rgba(139, 92, 246, 0.2) !important;
+  transform: scale(1.02);
+}
+
+.shortcut-item {
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.shortcut-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.clock-widget .time {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 300;
+  letter-spacing: -4px;
+}
+
+.stat-bar-fill {
+  transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cat-illustration img {
+  filter: drop-shadow(0 0 10px rgba(104, 186, 127, 0.2));
+  transition: all 0.5s ease;
+}
+
+.cat-illustration:hover img {
+  filter: drop-shadow(0 0 20px rgba(104, 186, 127, 0.5));
+  transform: scale(1.05);
+}
+
+/* --- NEW INNOVATIVE LAYOUTS --- */
+
+/* 4. Spatial Flow Layout (Organic, floating) */
+body.layout-spatial .container {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+}
+
+body.layout-spatial .left-col,
+body.layout-spatial .right-col {
+  position: fixed;
+  width: auto;
+  height: auto;
+}
+
+body.layout-spatial .left-col {
+  top: 40px;
+  left: 40px;
+}
+
+body.layout-spatial .right-col {
+  bottom: 40px;
+  right: 40px;
+}
+
+body.layout-spatial .center-col {
+  max-width: 800px;
+  width: 100%;
+}
+
+/* 5. Orbital Grid Layout (Circular focus) */
+body.layout-orbital .container {
+  display: block;
+  position: relative;
+  width: 900px;
+  height: 900px;
+}
+
+body.layout-orbital .center-col {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 600px;
+}
+
+body.layout-orbital .left-col {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 250px;
+}
+
+body.layout-orbital .right-col {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 300px;
+}
+
+/* New Design Themes */
+
+/* Midnight Cyber (Neon focus) */
+body.theme-cyber {
+  --bg-default: #02040a;
+  --glass-bg: rgba(10, 15, 30, 0.7);
+  --glass-border: rgba(0, 255, 242, 0.2);
+  --primary-color: #00fff2;
+  --text-primary: #e0f2ff;
+  --glass-shadow: 0 0 20px rgba(0, 255, 242, 0.1);
+}
+
+body.theme-cyber .glass-panel,
+body.theme-cyber .search-box {
+  border-left: 4px solid var(--primary-color);
+  border-radius: 4px 20px 20px 4px;
+}
+
+/* Aurora (Soft gradients, fluid) */
+body.theme-aurora {
+  --bg-default: #0a0f1e;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --primary-color: #38bdf8;
+}
+
+body.theme-aurora .liquid-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+              radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+  filter: blur(40px);
+  z-index: -1;
+}
+
+/* --- THEME SPECIFIC ANIMATIONS --- */
+
+@keyframes aurora-bg {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+body.theme-aurora .liquid-bg {
+  background: #050814;
+}
+
+body.theme-aurora .liquid-bg::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at center, #38bdf8 0%, #8b5cf6 30%, transparent 60%);
+  opacity: 0.15;
+  filter: blur(60px);
+  animation: aurora-bg 30s linear infinite;
+}
+
+/* 6. Cyberpunk Layout (High tech, sharp) */
+body.layout-cyber .glass-panel {
+  border-right: 2px solid var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+  clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+}
+
+body.layout-cyber .search-box {
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 0 15px rgba(0, 255, 242, 0.2);
+}
+
+/* Performance Optimizations */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+canvas {
+  will-change: transform;
 }

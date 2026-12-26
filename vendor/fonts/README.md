@@ -1,0 +1,1 @@
+Outfit and Space Grotesk variable fonts, unchanged WOFF2 assets from @fontsource-variable/outfit@6.0.0 and @fontsource-variable/space-grotesk@6.0.0. Each is covered by the included SIL Open Font License (OFL-1.1). Local CSS references only packaged files; family aliases match the dashboard's existing CSS.

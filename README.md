@@ -23,7 +23,12 @@ Liquid Homie is a world-class browser extension designed for aesthetic-focused e
 1. **Firefox 140+**: Clone this repository, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary add-ons must be reloaded after restarting Firefox.
 2. **Chrome/Brave**: Enable Developer mode on `chrome://extensions` (or `brave://extensions`) and load the cloned project folder as an unpacked extension.
 
-All executable frontend JavaScript is shipped locally, including the pinned GSAP bundle, to comply with Manifest V3 extension-page script restrictions. Internet access may still be needed for weather, fonts, and remote images; this is not a fully offline extension.
+All executable frontend JavaScript is shipped locally, including the pinned GSAP bundle, to comply with Manifest V3 extension-page script restrictions. Default fonts, icons and avatars are bundled locally. Weather is off by default, including for existing profiles without a saved explicit weather choice. No default weather, font, icon or avatar network request is made. Search, opening shortcuts and explicit custom remote images can still contact their chosen destinations.
+
+### Optional weather privacy
+Open Settings → General → Local weather; the disclosure explains that ipapi.co estimates city from your connection IP and Open-Meteo receives the resulting coordinates for weather. Both receive the connection IP. Enable weather explicitly; the saved opt-in applies to new tabs and can be disabled immediately from the same control (in-flight requests are aborted and location cleared). Location and forecast data are not stored by Liquid Homie. Legacy users start off unless they explicitly opt in using this new control. Firefox 140+ also asks for optional native location and identifying-data permissions; a denial or revocation keeps weather off. Chrome/Brave use the in-app consent. The extension declares the weather hosts so requests can work after opt-in; host access alone is not consent.
+
+Remote custom image URLs, search and shortcuts are separate user-directed network actions. Actual browser permission prompts and extension-store privacy disclosures still need manual review before a release.
 
 For a synthetic startup/settings regression: `npm ci --ignore-scripts && npm test`. No browser installation or network weather request is needed for the test.
 

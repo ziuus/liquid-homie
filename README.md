@@ -20,8 +20,12 @@ Liquid Homie is a world-class browser extension designed for aesthetic-focused e
 
 ## 🚀 Installation
 
-1. **Firefox**: Download the latest release from the `releases/` directory and install via `about:debugging`.
-2. **Chrome/Brave**: Load the project folder as an "Unpacked Extension" via `chrome://extensions`.
+1. **Firefox 140+**: Clone this repository, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Temporary add-ons must be reloaded after restarting Firefox.
+2. **Chrome/Brave**: Enable Developer mode on `chrome://extensions` (or `brave://extensions`) and load the cloned project folder as an unpacked extension.
+
+All executable frontend JavaScript is shipped locally, including the pinned GSAP bundle, to comply with Manifest V3 extension-page script restrictions. Internet access may still be needed for weather, fonts, and remote images; this is not a fully offline extension.
+
+For a synthetic startup/settings regression: `npm ci --ignore-scripts && npm test`. No browser installation or network weather request is needed for the test.
 
 ---
 *Liquid Homie: Workspace Fluidity, Redefined.*

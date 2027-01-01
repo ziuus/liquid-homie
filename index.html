@@ -5,11 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Liquid Homie</title>
     <link rel="stylesheet" href="style.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+    <script src="vendor/gsap-3.13.0.min.js"></script>
     <script src="phosphor.js"></script>
     <script src="particles.js" type="module"></script>
   </head>
@@ -116,7 +113,7 @@
           <div class="profile-pill glass-panel glass-hover">
             <div class="avatar">
               <img
-                src="https://api.dicebear.com/7.x/notionists/svg?seed=Boss"
+                src="assets/avatar-local.svg"
                 alt="homieboss"
               />
             </div>
@@ -181,22 +178,22 @@
       <div class="col right-col">
         <div class="glass-panel weather-widget">
           <div class="weather-header">
-            <span class="weather-location" id="w-loc">Local</span>
+            <span class="weather-location" id="w-loc">Location hidden</span>
             <div class="decor-dots"><span></span><span></span></div>
           </div>
           <div class="weather-main">
-            <i class="ph ph-cloud-sun weather-icon" id="w-icon"></i>
+            <i class="ph ph-cloud weather-icon" id="w-icon"></i>
             <div class="temp-box">
-              <span id="w-temp" class="temp">29</span>
+              <span id="w-temp" class="temp">--</span>
               <span class="degree">°C</span>
             </div>
           </div>
-          <div class="weather-desc" id="w-desc">Sunny</div>
+          <div class="weather-desc" id="w-desc" role="status" aria-live="polite">Weather off</div>
         </div>
 
         <button class="glass-btn profile-btn right-align">
           <img
-            src="https://api.dicebear.com/7.x/notionists/svg?seed=Homie2"
+            src="assets/avatar-local.svg"
             alt="avatar"
           />
         </button>
@@ -399,7 +396,7 @@
                   type="text"
                   id="setting-bg-url"
                   class="settings-input"
-                  placeholder="Paste Image URL..."
+                  placeholder="Remote image URL (contacts its host)"
                   style="flex: 1"
                 />
                 <button
@@ -477,6 +474,14 @@
                 <option value="disabled">Disabled</option>
               </select>
             </div>
+            <div class="settings-group">
+              <h3>Local weather (optional)</h3>
+              <p id="weather-disclosure" class="weather-privacy-note">
+                Enabling weather contacts ipapi.co to estimate your city from your IP address, then sends the estimated coordinates to Open-Meteo for the forecast. Both services receive your connection IP. Off by default; no location is saved by Liquid Homie.
+              </p>
+              <button type="button" class="glass-btn secondary" id="weather-toggle" aria-pressed="false" aria-describedby="weather-disclosure weather-setting-status">Enable weather</button>
+              <p id="weather-setting-status" class="weather-privacy-note" role="status" aria-live="polite">Weather is off. Changes take effect immediately.</p>
+            </div>
             <div
               class="settings-group"
               style="
@@ -522,7 +527,7 @@
                 type="text"
                 id="setting-avatar-main"
                 class="settings-input"
-                placeholder="https://api.dicebear.com/7.x/notionists/svg?seed=Homie2"
+                placeholder="Remote image URL (contacts its host)"
               />
             </div>
             <div class="settings-group">
@@ -531,7 +536,7 @@
                 type="text"
                 id="setting-avatar-mini"
                 class="settings-input"
-                placeholder="https://api.dicebear.com/7.x/notionists/svg?seed=Boss"
+                placeholder="Remote image URL (contacts its host)"
               />
             </div>
           </div>

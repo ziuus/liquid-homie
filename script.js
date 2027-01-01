@@ -18,8 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
     searchEngine: "google",
     clockFormat: "24",
     username: "homieboss",
-    avatarMain: "https://api.dicebear.com/7.x/notionists/svg?seed=Homie2",
-    avatarMini: "https://api.dicebear.com/7.x/notionists/svg?seed=Boss",
+    avatarMain: "assets/avatar-local.svg",
+    avatarMini: "assets/avatar-local.svg",
     stat1Label: "Productivity",
     stat1Value: 20,
     stat2Label: "Life",
@@ -43,6 +43,13 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Error loading settings:", e);
     }
   }
+
+  // Migrate only the previous built-in remote avatars; leave explicit custom
+  // image choices intact. Fresh and legacy default tabs use a local avatar.
+  if (settings.avatarMain === "https://api.dicebear.com/7.x/notionists/svg?seed=Homie2")
+    settings.avatarMain = "assets/avatar-local.svg";
+  if (settings.avatarMini === "https://api.dicebear.com/7.x/notionists/svg?seed=Boss")
+    settings.avatarMini = "assets/avatar-local.svg";
 
   // Backwards compatibility if old keys exist
   if (localStorage.getItem("liquid-homie-theme"))
@@ -261,61 +268,197 @@ document.addEventListener("DOMContentLoaded", () => {
   // Auto-focus search input
   searchInput.focus();
 
-  // --- WEATHER ---
-  async function fetchWeather() {
-    try {
-      const locRes = await fetch("https://ipapi.co/json/");
-      const locData = await locRes.json();
+  // --- OPTIONAL WEATHER: independent from ordinary profile/theme settings ---
+  // A versioned, dedicated consent key prevents migration or saving unrelated
+  // preferences from opting in. Location and forecast data remain in memory.
+  const WEATHER_CONSENT = "liquid-homie-weather-consent-v1";
+  const weatherToggle = document.getElementById("weather-toggle");
+  const weatherSettingStatus = document.getElementById("weather-setting-status");
+  const usesFirefoxPermissions = typeof browser !== "undefined" &&
+    typeof browser.runtime?.getBrowserInfo === "function";
+  const firefoxPermissions = usesFirefoxPermissions ? browser.permissions : null;
+  const weatherPermission = { data_collection: ["locationInfo", "personallyIdentifyingInfo"] };
+  let weatherEnabled = false;
+  let weatherController = null;
 
-      if (locData.city) {
-        document.getElementById("w-loc").textContent = locData.city;
-        const weatherRes = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${locData.latitude}&longitude=${locData.longitude}&current_weather=true`,
-        );
-        const weatherData = await weatherRes.json();
+  function hasWeatherConsent() {
+    try { return localStorage.getItem(WEATHER_CONSENT) === "granted"; }
+    catch { return false; }
+  }
 
-        if (weatherData.current_weather) {
-          const temp = Math.round(weatherData.current_weather.temperature);
-          const code = weatherData.current_weather.weathercode;
-          document.getElementById("w-temp").textContent = temp;
+  function weatherDisplay(location, temp, description, icon) {
+    document.getElementById("w-loc").textContent = location;
+    document.getElementById("w-temp").textContent = temp;
+    document.getElementById("w-desc").textContent = description;
+    document.getElementById("w-icon").className = `ph ph-${icon} weather-icon`;
+  }
 
-          const weatherIcon = document.getElementById("w-icon");
-          const weatherDesc = document.getElementById("w-desc");
+  function updateWeatherToggle(message) {
+    weatherToggle.textContent = weatherEnabled ? "Disable weather" : "Enable weather";
+    weatherToggle.setAttribute("aria-pressed", String(weatherEnabled));
+    weatherSettingStatus.textContent = message;
+  }
 
-          if (code === 0) {
-            weatherIcon.className = "ph ph-sun weather-icon";
-            weatherDesc.textContent = "Clear sky";
-          } else if (code >= 1 && code <= 3) {
-            weatherIcon.className = "ph ph-cloud-sun weather-icon";
-            weatherDesc.textContent = "Partly";
-          } else if (code >= 45 && code <= 48) {
-            weatherIcon.className = "ph ph-cloud-fog weather-icon";
-            weatherDesc.textContent = "Fog";
-          } else if (code >= 51 && code <= 67) {
-            weatherIcon.className = "ph ph-cloud-rain weather-icon";
-            weatherDesc.textContent = "Rain";
-          } else if (code >= 71 && code <= 82) {
-            weatherIcon.className = "ph ph-cloud-snow weather-icon";
-            weatherDesc.textContent = "Snow";
-          } else if (code >= 95) {
-            weatherIcon.className = "ph ph-cloud-lightning weather-icon";
-            weatherDesc.textContent = "Storm";
-          } else {
-            weatherIcon.className = "ph ph-cloud weather-icon";
-            weatherDesc.textContent = "Cloudy";
-          }
-        }
-      } else {
-        document.getElementById("w-loc").textContent = "Earth";
-      }
-    } catch (error) {
-      console.error("Error fetching weather:", error);
-      document.getElementById("w-loc").textContent = "Earth";
-      document.getElementById("w-temp").textContent = "--";
-      document.getElementById("w-desc").textContent = "Offline";
+  function stopWeather(message = "Weather is off. Changes take effect immediately.") {
+    weatherEnabled = false;
+    weatherController?.abort();
+    weatherController = null;
+    weatherDisplay("Location hidden", "--", "Weather off", "cloud");
+    updateWeatherToggle(message);
+  }
+
+  function removeWeatherConsent() {
+    try { localStorage.removeItem(WEATHER_CONSENT); return !hasWeatherConsent(); }
+    catch {
+      try { localStorage.setItem(WEATHER_CONSENT, "denied"); return !hasWeatherConsent(); }
+      catch { return false; }
     }
   }
-  fetchWeather();
+
+  async function fetchWeather() {
+    if (!weatherEnabled || !hasWeatherConsent()) return;
+    weatherController?.abort();
+    const controller = new AbortController();
+    weatherController = controller;
+    const active = () => weatherEnabled && hasWeatherConsent() &&
+      weatherController === controller && !controller.signal.aborted;
+    const unavailable = () => {
+      weatherDisplay("Location unavailable", "--", "Weather unavailable", "cloud");
+      updateWeatherToggle("Weather is on, but the forecast is unavailable. Disable and re-enable to retry.");
+    };
+    weatherDisplay("Locating…", "--", "Loading weather", "cloud");
+    updateWeatherToggle("Weather is on. Disable to stop future requests.");
+    const timeout = setTimeout(() => {
+      if (active()) { controller.abort(); unavailable(); }
+    }, 10000);
+    const request = {
+      signal: controller.signal,
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      redirect: "error"
+    };
+
+    try {
+      const locRes = await fetch("https://ipapi.co/json/", request);
+      if (!active()) return;
+      if (!locRes.ok) throw new Error("Location unavailable");
+      const loc = await locRes.json();
+      if (!active()) return;
+      if (typeof loc.city !== "string" || !loc.city.trim() ||
+          !Number.isFinite(loc.latitude) || Math.abs(loc.latitude) > 90 ||
+          !Number.isFinite(loc.longitude) || Math.abs(loc.longitude) > 180) {
+        throw new Error("Invalid location response");
+      }
+      const weatherURL = new URL("https://api.open-meteo.com/v1/forecast");
+      weatherURL.search = new URLSearchParams({
+        latitude: String(loc.latitude),
+        longitude: String(loc.longitude),
+        current_weather: "true"
+      });
+      // Consent may have been withdrawn while resolving the location request.
+      if (!active()) return;
+      const forecast = await fetch(weatherURL.toString(), request);
+      if (!active()) return;
+      if (!forecast.ok) throw new Error("Forecast unavailable");
+      const data = await forecast.json();
+      if (!active()) return;
+      const weather = data.current_weather;
+      if (!weather || !Number.isFinite(weather.temperature) ||
+          !Number.isInteger(weather.weathercode)) throw new Error("Invalid forecast response");
+      const code = weather.weathercode;
+      let icon = "cloud", description = "Cloudy";
+      if (code === 0) { icon = "sun"; description = "Clear sky"; }
+      else if (code >= 1 && code <= 3) { icon = "cloud-sun"; description = "Partly"; }
+      else if (code >= 45 && code <= 48) { icon = "cloud-fog"; description = "Fog"; }
+      else if (code >= 51 && code <= 67) { icon = "cloud-rain"; description = "Rain"; }
+      else if (code >= 71 && code <= 82) { icon = "cloud-snow"; description = "Snow"; }
+      else if (code >= 95) { icon = "cloud-lightning"; description = "Storm"; }
+      weatherDisplay(loc.city, String(Math.round(weather.temperature)), description, icon);
+    } catch {
+      // No raw IP, location, response body or provider errors are logged.
+      if (active()) unavailable();
+    } finally {
+      clearTimeout(timeout);
+      if (weatherController === controller) weatherController = null;
+    }
+  }
+
+  async function initializeWeather() {
+    stopWeather();
+    if (!hasWeatherConsent()) return;
+    weatherToggle.disabled = true;
+    try {
+      // Firefox 140+ provides an additional native optional data permission.
+      // Absence, denial, revocation or API failure fails closed.
+      if (usesFirefoxPermissions &&
+          !(await firefoxPermissions?.contains(weatherPermission))) {
+        removeWeatherConsent();
+        stopWeather("Weather is off. Browser data permission was not granted.");
+        return;
+      }
+      if (!hasWeatherConsent()) return;
+      weatherEnabled = true;
+      void fetchWeather();
+    } catch {
+      removeWeatherConsent();
+      stopWeather("Weather is off. Browser data permission could not be checked.");
+    } finally {
+      weatherToggle.disabled = false;
+    }
+  }
+
+  weatherToggle.addEventListener("click", async () => {
+    if (weatherEnabled || hasWeatherConsent()) {
+      const removed = removeWeatherConsent();
+      // Abort first, even if persistent storage or the native API fails.
+      stopWeather(removed ? "Weather is off. Changes take effect immediately." :
+        "Weather stopped in this tab, but the saved choice could not be cleared.");
+      if (usesFirefoxPermissions) {
+        try { await firefoxPermissions?.remove(weatherPermission); } catch { /* local opt-out remains */ }
+      }
+      return;
+    }
+
+    weatherToggle.disabled = true;
+    try {
+      // Call directly from the explicit user click (Firefox requires activation).
+      if (usesFirefoxPermissions &&
+          !(await firefoxPermissions?.request(weatherPermission))) {
+        stopWeather("Weather is off. Browser data permission was declined.");
+        return;
+      }
+      localStorage.setItem(WEATHER_CONSENT, "granted");
+      if (!hasWeatherConsent()) throw new Error("Consent not saved");
+      weatherEnabled = true;
+      void fetchWeather();
+    } catch {
+      stopWeather("Weather is off. Consent could not be saved or permission was unavailable.");
+    } finally {
+      weatherToggle.disabled = false;
+    }
+  });
+
+  // A reset in another tab or native permission revocation must stop this tab,
+  // including an in-flight location lookup. Opt-in elsewhere does not start a
+  // new request in an already open tab.
+  window.addEventListener("storage", event => {
+    if (event.key !== WEATHER_CONSENT && event.key !== null) return;
+    if (!hasWeatherConsent()) {
+      stopWeather();
+    } else if (!weatherEnabled) {
+      weatherEnabled = true;
+      weatherDisplay("Location hidden", "--", "Reload for weather", "cloud");
+      updateWeatherToggle("Weather was enabled in another tab. Open a new tab for a forecast.");
+    }
+  });
+  firefoxPermissions?.onRemoved?.addListener(permissions => {
+    if (permissions.data_collection?.some(item => weatherPermission.data_collection.includes(item))) {
+      removeWeatherConsent();
+      stopWeather("Weather is off. Browser data permission was withdrawn.");
+    }
+  });
+  void initializeWeather();
 
   // --- TYPING EFFECT ---
   const phrases = [

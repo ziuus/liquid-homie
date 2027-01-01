@@ -1,0 +1,1 @@
+Phosphor Icons web 2.1.2, identical to the previous CDN version. MIT license included. The dashboard uses regular, bold and fill weights; all icon mappings and WOFF2 font bytes are retained. The CSS removes only legacy font formats not needed by the supported modern browsers. Default icon styles load locally.

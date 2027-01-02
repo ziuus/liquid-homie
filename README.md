@@ -4,6 +4,8 @@
 
 Liquid Homie is a world-class browser extension designed for aesthetic-focused engineers and creators. It transforms your "New Tab" page into a cinematic, glassmorphic dashboard featuring fluid water distortion effects, kinetic particles, and a weightless, premium UI.
 
+See the [architecture diagram](docs/architecture.md) for the local rendering, ordinary settings recovery and optional weather data boundaries.
+
 ## ⚡ Core Features
 
 - **Liquid Motion Physics**: Advanced SVG filters and GSAP animations create real-time water ripple and distortion effects.

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="777" viewBox="0 0 1180 777" role="img" aria-labelledby="title desc">
+  <title id="title">Liquid Homie architecture and consent boundary</title>
+  <desc id="desc">Local new-tab assets and saved settings render the dashboard. Ordinary settings are staged as drafts and committed only after storage succeeds, otherwise the prior settings remain. Optional weather is off unless separately consented, with Firefox native permission checks, and uses location and forecast providers only after the gate. Weather results are not stored. Native browser acceptance remains unverified.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L8 4.5 L0 9 z" fill="#627086"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #1a293b; }
+      .headline { font-size: 31px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #536378; }
+      .section { font-size: 16px; font-weight: 700; }
+      .label { font-size: 15px; font-weight: 700; }
+      .body { font-size: 13px; fill: #44556c; }
+      .small { font-size: 12px; fill: #536378; }
+      .flow { stroke: #627086; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .box { fill: #ffffff; stroke: #b9c5d4; stroke-width: 1.2; }
+    </style>
+  </defs>
+  <rect width="1180" height="777" fill="#ffffff"/>
+  <text x="42" y="52" class="headline">Liquid Homie  /  Architecture</text>
+  <text x="43" y="76" class="subtitle">Local new-tab rendering • recoverable ordinary settings • separate weather consent</text>
+
+  <rect x="32" y="100" width="1116" height="163" rx="14" fill="#f2f6ff" stroke="#a2b9e1" stroke-width="1.5"/>
+  <text x="54" y="130" class="section">01   LOCAL DASHBOARD</text>
+  <rect x="54" y="147" width="337" height="90" rx="9" class="box"/>
+  <text x="69" y="172" class="label">New-tab page + bundled assets</text>
+  <text x="69" y="194" class="body">Markup, styles, animation, fonts, icons</text>
+  <text x="69" y="215" class="small">Local default avatars and visuals</text>
+  <path d="M391 192 H416" class="flow"/>
+  <rect x="422" y="147" width="337" height="90" rx="9" class="box"/>
+  <text x="437" y="172" class="label">Load local settings</text>
+  <text x="437" y="194" class="body">Defaults + authoritative stored record</text>
+  <text x="437" y="215" class="small">Legacy fallback only for absent fields</text>
+  <path d="M759 192 H784" class="flow"/>
+  <rect x="790" y="147" width="336" height="90" rx="9" class="box"/>
+  <text x="805" y="172" class="label">Render visible widgets</text>
+  <text x="805" y="194" class="body">Clock, themes, profile, shortcuts</text>
+  <text x="805" y="215" class="small">No default remote asset/weather request</text>
+  <text x="54" y="253" class="small">User-directed search, shortcuts and custom remote images may contact their chosen destinations.</text>
+
+  <rect x="32" y="277" width="1116" height="214" rx="14" fill="#f0faf7" stroke="#8ac4ae" stroke-width="1.5"/>
+  <text x="54" y="306" class="section">02   ORDINARY SETTINGS SAVE</text>
+  <rect x="54" y="324" width="250" height="85" rx="9" class="box"/>
+  <text x="69" y="349" class="label">Edit a local draft</text>
+  <text x="69" y="371" class="body">Prior state stays committed</text>
+  <text x="69" y="391" class="small">Theme and widget preferences</text>
+  <path d="M304 367 H331" class="flow"/>
+  <rect x="337" y="324" width="250" height="85" rx="9" class="box"/>
+  <text x="352" y="349" class="label">Persist settings record</text>
+  <text x="352" y="371" class="body">Write to local storage first</text>
+  <text x="352" y="391" class="small">Separate from weather consent</text>
+  <path d="M587 367 H613" class="flow"/>
+  <rect x="619" y="324" width="507" height="85" rx="9" fill="#ffffff" stroke="#70b39c" stroke-width="1.5"/>
+  <text x="634" y="349" class="label">Success → commit + render</text>
+  <text x="634" y="371" class="body">New record is authoritative; obsolete-key cleanup is best effort.</text>
+  <text x="634" y="391" class="small">No claim about support, unlocking, or other save paths.</text>
+  <path d="M462 409 V427 H613" class="flow"/>
+  <rect x="619" y="418" width="507" height="55" rx="8" fill="#ffffff" stroke="#ce9393" stroke-width="1.4"/>
+  <text x="634" y="441" class="label">Write failure → preserve previous settings</text>
+  <text x="634" y="461" class="body">Keep draft editable; retry or discard. Do not report a successful save.</text>
+  <text x="54" y="463" class="small">Ordinary settings boundary only</text>
+
+  <rect x="32" y="505" width="1116" height="230" rx="14" fill="#fff8ef" stroke="#dcb98b" stroke-width="1.5"/>
+  <text x="54" y="535" class="section">03   OPTIONAL WEATHER • EXTERNAL SERVICES</text>
+  <rect x="54" y="553" width="258" height="96" rx="9" class="box"/>
+  <text x="69" y="577" class="label">Explicit consent gate</text>
+  <text x="69" y="599" class="body">Off by default; separate choice</text>
+  <text x="69" y="619" class="body">Firefox native permissions</text>
+  <text x="69" y="639" class="small">Denied or absent → no request</text>
+  <path d="M312 601 H338" class="flow"/>
+  <rect x="344" y="553" width="236" height="96" rx="9" class="box"/>
+  <text x="359" y="577" class="label">Location estimate</text>
+  <text x="359" y="599" class="body">ipapi.co receives IP</text>
+  <text x="359" y="619" class="body">Valid city and coordinates</text>
+  <text x="359" y="639" class="small">Only after opt-in</text>
+  <path d="M580 601 H606" class="flow"/>
+  <rect x="612" y="553" width="236" height="96" rx="9" class="box"/>
+  <text x="627" y="577" class="label">Forecast provider</text>
+  <text x="627" y="599" class="body">Open-Meteo receives</text>
+  <text x="627" y="619" class="body">Inferred coordinates and IP</text>
+  <text x="627" y="639" class="small">Consent rechecked</text>
+  <path d="M848 601 H874" class="flow"/>
+  <rect x="880" y="553" width="246" height="96" rx="9" class="box"/>
+  <text x="895" y="577" class="label">Transient display</text>
+  <text x="895" y="599" class="body">Location and forecast</text>
+  <text x="895" y="619" class="body">In-memory only</text>
+  <text x="895" y="639" class="small">Not in saved settings</text>
+  <rect x="54" y="667" width="1072" height="50" rx="8" fill="#ffffff" stroke="#c6a67e" stroke-dasharray="5 4"/>
+  <text x="69" y="689" class="label">Opt-out or revocation → stop request + clear display</text>
+  <text x="69" y="709" class="body">A consent-storage failure is disclosed; the current tab stops. Host access alone is not consent.</text>
+
+  <text x="42" y="759" class="small">Reviewed source: 20a01a3 • synthetic fixtures only; native browser and live release acceptance remain separate.</text>
+</svg>

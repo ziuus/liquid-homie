@@ -36,9 +36,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- LOAD EXISTING SETTINGS ---
   const savedSettings = localStorage.getItem("liquid-homie-settings");
+  let storedSettings = {};
   if (savedSettings) {
     try {
-      settings = { ...settings, ...JSON.parse(savedSettings) };
+      const parsed = JSON.parse(savedSettings);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        storedSettings = parsed;
+        settings = { ...settings, ...storedSettings };
+      }
     } catch (e) {
       console.error("Error loading settings:", e);
     }
@@ -51,10 +56,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (settings.avatarMini === "https://api.dicebear.com/7.x/notionists/svg?seed=Boss")
     settings.avatarMini = "assets/avatar-local.svg";
 
-  // Backwards compatibility if old keys exist
-  if (localStorage.getItem("liquid-homie-theme"))
+  // Older standalone keys are fallback values only. A successfully saved
+  // settings record stays authoritative even if removing old keys failed.
+  if (!Object.hasOwn(storedSettings, "theme") && localStorage.getItem("liquid-homie-theme"))
     settings.theme = localStorage.getItem("liquid-homie-theme");
-  if (localStorage.getItem("liquid-homie-color"))
+  if (!Object.hasOwn(storedSettings, "color") && localStorage.getItem("liquid-homie-color"))
     settings.color = localStorage.getItem("liquid-homie-color");
 
   // --- RENDER APP BASED ON SETTINGS ---
@@ -499,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const openSettingsBtn = document.getElementById("open-settings");
   const closeSettingsBtn = document.getElementById("close-settings");
   const saveSettingsBtn = document.getElementById("save-settings");
+  const settingsSaveStatus = document.getElementById("settings-save-status");
 
   let tempSettings = { ...settings };
 
@@ -518,6 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialize Modal Inputs
   function populateModal() {
     tempSettings = JSON.parse(JSON.stringify(settings)); // Deep copy
+    settingsSaveStatus.textContent = "";
 
     // Appearance & Pro Locks
     const tier = settings.unlockTier || 0;
@@ -777,7 +785,11 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsModal.classList.add("active");
   });
 
-  const closeModal = () => settingsModal.classList.remove("active");
+  const closeModal = () => {
+    settingsModal.classList.remove("active");
+    settingsSaveStatus.textContent = "";
+    renderApp(settings); // Discard any unsaved preview on close.
+  };
   closeSettingsBtn.addEventListener("click", closeModal);
 
   // Live Theme/Color preview in modal
@@ -870,54 +882,66 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Save changes
   saveSettingsBtn.addEventListener("click", () => {
-    // Read final input values and save to real settings object
-    settings.theme = tempSettings.theme;
-    settings.color = tempSettings.color;
-    settings.searchEngine = document.getElementById(
+    // Build a draft without changing the last committed settings object.
+    const nextSettings = { ...settings };
+    nextSettings.theme = tempSettings.theme;
+    nextSettings.color = tempSettings.color;
+    nextSettings.searchEngine = document.getElementById(
       "setting-search-engine",
     ).value;
-    settings.clockFormat = document.getElementById(
+    nextSettings.clockFormat = document.getElementById(
       "setting-clock-format",
     ).value;
-    settings.colorScheme = document.getElementById(
+    nextSettings.colorScheme = document.getElementById(
       "setting-color-scheme",
     ).value;
-    settings.waterRipples = document.getElementById(
+    nextSettings.waterRipples = document.getElementById(
       "setting-water-ripples",
     ).value;
 
-    settings.username =
+    nextSettings.username =
       document.getElementById("setting-username").value || settings.username;
-    settings.avatarMain =
+    nextSettings.avatarMain =
       document.getElementById("setting-avatar-main").value ||
-      settings.avatarMain;
-    settings.avatarMini =
+      nextSettings.avatarMain;
+    nextSettings.avatarMini =
       document.getElementById("setting-avatar-mini").value ||
-      settings.avatarMini;
+      nextSettings.avatarMini;
 
-    settings.stat1Label =
+    nextSettings.stat1Label =
       document.getElementById("setting-stat1-label").value ||
-      settings.stat1Label;
-    settings.stat1Value =
+      nextSettings.stat1Label;
+    nextSettings.stat1Value =
       parseInt(document.getElementById("setting-stat1-value").value) || 0;
-    settings.stat2Label =
+    nextSettings.stat2Label =
       document.getElementById("setting-stat2-label").value ||
-      settings.stat2Label;
-    settings.stat2Value =
+      nextSettings.stat2Label;
+    nextSettings.stat2Value =
       parseInt(document.getElementById("setting-stat2-value").value) || 0;
 
-    settings.shortcuts = JSON.parse(JSON.stringify(tempSettings.shortcuts));
-    settings.customBackground = tempSettings.customBackground;
-    settings.layout = tempSettings.layout;
+    nextSettings.shortcuts = JSON.parse(JSON.stringify(tempSettings.shortcuts));
+    nextSettings.customBackground = tempSettings.customBackground;
+    nextSettings.layout = tempSettings.layout;
 
-    // Save to LocalStorage
-    localStorage.setItem("liquid-homie-settings", JSON.stringify(settings));
+    // Commit in memory only after persistence succeeds. A quota error (for
+    // example a large uploaded image) leaves the draft editable for retry.
+    try {
+      localStorage.setItem("liquid-homie-settings", JSON.stringify(nextSettings));
+    } catch {
+      settingsSaveStatus.textContent = "Settings could not be saved. Your previous settings are unchanged. Try a smaller image or free some storage and retry, or close to discard.";
+      renderApp(settings);
+      return;
+    }
+    settings = nextSettings;
 
-    // Remove old standalone keys if any
-    localStorage.removeItem("liquid-homie-theme");
-    localStorage.removeItem("liquid-homie-color");
-
-    renderApp();
+    // The new settings record now takes precedence. Cleanup is best effort
+    // and must not turn a successful write into an apparently failed save.
+    try {
+      localStorage.removeItem("liquid-homie-theme");
+      localStorage.removeItem("liquid-homie-color");
+    } catch {
+      // Obsolete keys are ignored when the current record contains the field.
+    }
     closeModal();
   });
 
